@@ -1,0 +1,1 @@
+# Frontend\n\nBrowser-facing HTML, CSS, JavaScript and image assets. These files are copied into the root of the WAR during the Maven build in `Backend/`.\n

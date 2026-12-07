@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Read admin-approved community recovery journeys shared on Restraint Obsession.">
+    <title>Success Stories | Restraint Obsession</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body>
+
+    <!-- ================= NAVBAR ================= -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">
+                <img src="assets/Sunrise Wellness Leaf Emblem.png" class="logo" alt="Restraint Obsession Logo">
+                <span class="brand-name">
+                    Restraint <b>Obsession</b>
+                </span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="about.html">About Us</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="resources.html">Resources</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="addiction-types.html">Addiction Types</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="recovery-information.html">Recovery Info</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="rehabilitation-centers.html">Rehab Centers</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="success-stories.html">Success Stories</a>
+                    </li>
+                </ul>
+
+                <div class="nav-actions">
+                    <form class="search-box" role="search" onsubmit="return false;">
+                        <input type="search" placeholder="Search here..." aria-label="Search website">
+                        <button type="submit" aria-label="Search">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </form>
+                    <a href="login.html" class="nav-btn login-btn">Login</a>
+                    <a href="register.html" class="nav-btn register-btn">Register</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="container">
+
+        <section class="welcome-box py-5">
+            <div class="hero-label">
+                <i class="bi bi-trophy-fill me-1"></i> RESILIENCE & HOPE
+            </div>
+            <h1>Encouraging Stories of<br><span>Recovery & Renewal</span></h1>
+            <p>
+                Every recovery journey begins with a single moment of courage. Read admin-approved member recovery stories stored in our platform.
+            </p>
+        </section>
+
+        <!-- Filter & Search Controls -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 p-3 bg-white rounded-3 border">
+            <div class="d-flex flex-wrap gap-2" id="storyCategoryFilters">
+                <button class="btn btn-success btn-sm rounded-pill px-3 active" data-focus="">All Stories</button>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="small text-muted" id="storiesCountLabel"></span>
+                <div style="min-width: 240px;">
+                    <input type="text" id="searchFilterInput" class="form-control form-control-sm rounded-pill" placeholder="Filter stories...">
+                </div>
+            </div>
+        </div>
+
+        <!-- Story Cards -->
+        <div class="row g-4 mb-5" id="storiesGrid">
+            <div class="col-12">
+                <div class="content-card text-center py-5 text-muted">
+                    Loading approved success stories from database...
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal for Reading Full Story -->
+    <div class="modal fade" id="storyModal1" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="bi bi-chat-quote-fill me-2"></i><span id="storyModalTitle">Personal Journey Details</span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4" id="storyModalBody"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm rounded-pill" data-bs-dismiss="modal">Close</button>
+                    <a href="register.html" class="btn btn-success btn-sm rounded-pill">Join Support Community</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="professional-footer">
+        <div class="container">
+            <div class="footer-main">
+                <div class="footer-brand">
+                    <h4>Restraint Obsession</h4>
+                    <p class="footer-description">
+                        Restraint Obsession promotes addiction awareness, encourages healthier choices, and connects individuals and families with recovery information and support resources.
+                    </p>
+                </div>
+                <div class="footer-column">
+                    <h4>Platform</h4>
+                    <ul>
+                        <li><a href="index.html"><i class="bi bi-chevron-right"></i>Home</a></li>
+                        <li><a href="about.html"><i class="bi bi-chevron-right"></i>About Us</a></li>
+                        <li><a href="addiction-types.html"><i class="bi bi-chevron-right"></i>Addiction Types</a></li>
+                        <li><a href="resources.html"><i class="bi bi-chevron-right"></i>Awareness Articles</a></li>
+                        <li><a href="rehabilitation-centers.html"><i class="bi bi-chevron-right"></i>Rehab Centers</a></li>
+                        <li><a href="recovery-information.html"><i class="bi bi-chevron-right"></i>Recovery Info</a></li>
+                        <li><a href="success-stories.html"><i class="bi bi-chevron-right"></i>Success Stories</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Support &amp; Guidance</h4>
+                    <ul>
+                        <li><a href="login.html"><i class="bi bi-chevron-right"></i>User Login</a></li>
+                        <li><a href="register.html"><i class="bi bi-chevron-right"></i>Member Registration</a></li>
+                        <li><a href="feedback.html"><i class="bi bi-chevron-right"></i>Share Feedback</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Recovery &amp; Hope</h4>
+                    <p class="footer-description">
+                        Together Towards a Healthier Tomorrow. We believe healing is possible for everyone through compassionate care, evidence-informed guidance, and community solidarity.
+                    </p>
+                    <div class="project-icons" aria-label="Platform values">
+                        <span title="Safety and Privacy"><i class="bi bi-shield-check"></i></span>
+                        <span title="Healthcare Support"><i class="bi bi-hospital"></i></span>
+                        <span title="Health and Wellness"><i class="bi bi-heart-pulse"></i></span>
+                        <span title="Medical Information"><i class="bi bi-journal-medical"></i></span>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; <span id="footerYear"></span> <strong>Restraint Obsession.</strong> All rights reserved.</p>
+                <p class="footer-credit">Together Towards a Healthier Tomorrow <span class="footer-dot">•</span> Recovery &amp; Hope</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/interactions.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        (function () {
+            const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            let allStories = [];
+            let selectedFocus = '';
+
+            function apiPath(path) {
+                return (typeof getApiUrl === 'function') ? getApiUrl(path) : path.replace(/^\//, '');
+            }
+
+            function renderFilters() {
+                const container = document.getElementById('storyCategoryFilters');
+                if (!container) return;
+                const focuses = [...new Set(allStories.map(s => (s.addictionFocus || '').trim()).filter(Boolean))];
+                let html = `<button class="btn ${selectedFocus === '' ? 'btn-success active' : 'btn-outline-secondary'} btn-sm rounded-pill px-3" data-focus="">All Stories</button>`;
+                focuses.forEach(f => {
+                    const active = selectedFocus === f;
+                    html += `<button class="btn ${active ? 'btn-success active' : 'btn-outline-secondary'} btn-sm rounded-pill px-3" data-focus="${esc(f)}">${esc(f)}</button>`;
+                });
+                container.innerHTML = html;
+                container.querySelectorAll('button[data-focus]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        selectedFocus = btn.getAttribute('data-focus') || '';
+                        renderStories();
+                    });
+                });
+            }
+
+            function renderStories() {
+                const grid = document.getElementById('storiesGrid');
+                const countEl = document.getElementById('storiesCountLabel');
+                const term = (document.getElementById('searchFilterInput')?.value || '').trim().toLowerCase();
+                const filtered = allStories.filter(s => {
+                    const focusMatch = !selectedFocus || (s.addictionFocus || '').trim() === selectedFocus;
+                    const textMatch = !term || [s.title, s.storySummary, s.addictionFocus, s.recoveryMilestone, s.authorDisplayName]
+                        .some(v => String(v || '').toLowerCase().includes(term));
+                    return focusMatch && textMatch;
+                });
+
+                renderFilters();
+                if (countEl) countEl.textContent = `${filtered.length} approved stor${filtered.length === 1 ? 'y' : 'ies'}`;
+
+                if (filtered.length === 0) {
+                    grid.innerHTML = `<div class="col-12"><div class="content-card text-center py-5 text-muted">No approved success stories found.</div></div>`;
+                    return;
+                }
+
+                grid.innerHTML = filtered.map(s => {
+                    const badge = [s.addictionFocus || 'Recovery', s.recoveryMilestone || 'Verified'].filter(Boolean).join(' • ');
+                    return `
+                        <div class="col-md-4">
+                            <div class="content-card h-100 d-flex flex-column">
+                                <span class="badge-green mb-2 w-auto align-self-start">${esc(badge)}</span>
+                                <h5 class="fw-bold text-dark">${esc(s.title)}</h5>
+                                <p class="text-secondary small flex-grow-1">${esc(s.storySummary || '')}</p>
+                                <div class="border-top pt-3 mt-2 d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <small class="fw-bold d-block text-dark">${esc(s.authorDisplayName || 'Community Member')}</small>
+                                        <small class="text-muted" style="font-size:11px;">Approved Member Story</small>
+                                    </div>
+                                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill" onclick="openStoryModal(${Number(s.storyId)})">Read Full</button>
+                                </div>
+                            </div>
+                        </div>`;
+                }).join('');
+            }
+
+            async function loadStories() {
+                const grid = document.getElementById('storiesGrid');
+                try {
+                    const res = await fetch(apiPath('/api/success-stories'));
+                    const data = await res.json();
+                    allStories = (data && data.success && data.data && Array.isArray(data.data.stories)) ? data.data.stories : [];
+                    renderStories();
+
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const deepId = urlParams.get('storyId');
+                    if (deepId) openStoryModal(deepId);
+                } catch (err) {
+                    grid.innerHTML = `<div class="col-12"><div class="content-card text-center py-5 text-danger">Unable to load approved success stories from database.</div></div>`;
+                }
+            }
+
+            window.openStoryModal = async function (storyId) {
+                try {
+                    const res = await fetch(apiPath('/api/success-stories/' + encodeURIComponent(storyId)));
+                    const data = await res.json();
+                    if (!data.success || !data.data) return;
+                    const s = data.data;
+                    document.getElementById('storyModalTitle').textContent = s.title || 'Personal Journey Details';
+                    const body = document.getElementById('storyModalBody');
+                    const badge = [s.addictionFocus || 'Recovery', s.recoveryMilestone || ''].filter(Boolean).join(' • ');
+                    body.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-3 mb-3 border-bottom">
+                            <span class="badge-green">${esc(badge)}</span>
+                            <small class="text-muted">Shared by <strong>${esc(s.authorDisplayName || 'Community Member')}</strong></small>
+                        </div>
+                        <div class="text-dark" style="white-space: pre-line; line-height: 1.75;">${esc(s.storyContent || s.storySummary || '')}</div>`;
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('storyModal1')).show();
+                } catch (e) {
+                    console.error(e);
+                }
+            };
+
+            document.addEventListener('DOMContentLoaded', () => {
+                loadStories();
+                const searchInput = document.getElementById('searchFilterInput');
+                if (searchInput) searchInput.addEventListener('input', renderStories);
+            });
+        })();
+    </script>
+</body>
+</html>

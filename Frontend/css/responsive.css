@@ -1,0 +1,238 @@
+/* ==========================================================================
+   RESTRAINT OBSESSION - RESPONSIVE STYLESHEET
+   Handles Viewports: 360px, 390px, 576px, 768px, 992px, 1200px, 1440px
+   ========================================================================== */
+
+/* Large Desktops / Laptops (1200px - 1440px) */
+@media (max-width: 1200px) {
+    .navbar {
+        padding: 12px 20px;
+    }
+    
+    .navbar .container-fluid {
+        gap: 12px;
+    }
+
+    .brand-name {
+        font-size: 19px;
+    }
+
+    .navbar-nav .nav-link {
+        padding: 8px 8px !important;
+        font-size: 13.5px;
+    }
+
+    .search-box input {
+        width: 110px;
+    }
+
+    .Addiction-box {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .Addiction-resource-box {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Tablet / Medium Devices (992px - 1199px) */
+@media (max-width: 991px) {
+    .navbar-collapse {
+        background: #ffffff;
+        padding: 18px;
+        border-radius: 14px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        margin-top: 12px;
+        border: 1px solid var(--border-color);
+    }
+
+    .navbar-nav {
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .nav-actions {
+        margin: 14px 0 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .search-box {
+        width: 100%;
+    }
+
+    .search-box input {
+        width: 100%;
+    }
+
+    .nav-btn {
+        width: 100%;
+        text-align: center;
+    }
+
+    /* Dashboard Sidebar Mobile Behavior */
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .recovery-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 20px;
+    }
+
+    .recovery-image {
+        max-width: 100%;
+        flex: auto;
+    }
+
+    .recovery-image img {
+        height: 220px;
+    }
+
+    .footer-main {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 32px 24px;
+    }
+}
+
+/* Small Tablets / Large Phones (576px - 767px) */
+@media (max-width: 768px) {
+    .Addiction-box {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .Addiction-resource-box {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        padding: 0 16px;
+    }
+
+    .topbar-search {
+        display: none; /* Accessible in full page search or dropdown */
+    }
+
+    .dashboard-page-body {
+        padding: 20px 16px 30px;
+    }
+
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .table-responsive {
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+    }
+}
+
+/* Mobile Screens (360px - 575px) */
+@media (max-width: 575px) {
+    .navbar {
+        padding: 10px 14px;
+    }
+
+    .logo {
+        width: 38px;
+        height: 38px;
+    }
+
+    .brand-name {
+        font-size: 16px;
+    }
+
+    main {
+        padding-top: 24px;
+        padding-bottom: 40px;
+    }
+
+    .welcome-box {
+        padding: 40px 18px;
+        margin-bottom: 35px;
+        border-radius: 18px;
+    }
+
+    .welcome-box h1 {
+        font-size: 26px;
+    }
+
+    .welcome-box h3 {
+        font-size: 17px;
+    }
+
+    .welcome-box p {
+        font-size: 14px;
+        line-height: 1.65;
+    }
+
+    .hero-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .hero-actions a {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .Addiction-box {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .addiction-card {
+        min-height: auto;
+        padding: 20px;
+    }
+
+    .footer-main {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding-bottom: 25px;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .stat-widget-card {
+        padding: 16px;
+    }
+
+    .stat-info .stat-number {
+        font-size: 24px;
+    }
+
+    .auth-card {
+        padding: 24px 18px;
+    }
+}
+
+/* Extra small devices (down to 360px) */
+@media (max-width: 380px) {
+    .brand-name {
+        font-size: 15px;
+    }
+    
+    .sidebar {
+        width: 240px;
+    }
+
+    .welcome-box h1 {
+        font-size: 23px;
+    }
+}

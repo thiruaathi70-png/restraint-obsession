@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Restraint Obsession Counselor Portal - Moderated support groups and recovery discussions.">
+    <title>Moderated Groups | Counselor | Restraint Obsession</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <!-- Auth Guard Protection -->
+    <script src="../js/auth-guard.js"></script>
+</head>
+
+<body>
+
+    <div class="dashboard-wrapper">
+
+        <!-- ================= SIDEBAR ================= -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/Sunrise Wellness Leaf Emblem.png" class="sidebar-logo" alt="Logo">
+                <div>
+                    <div class="sidebar-brand-text">Restraint <span>Obsession</span></div>
+                    <span class="sidebar-role-badge badge-counselor">Doctor / Counselor</span>
+                </div>
+            </div>
+
+            <div class="sidebar-nav">
+                <div class="sidebar-heading">Clinical Overview</div>
+                <a href="dashboard.html" class="nav-item-custom">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+                <a href="profile.html" class="nav-item-custom">
+                    <i class="bi bi-person-bounding-box"></i> Profile &amp; Hours
+                </a>
+                <a href="members.html" class="nav-item-custom">
+                    <i class="bi bi-person-heart"></i> Assigned Members
+                </a>
+
+                <div class="sidebar-heading">Appointments</div>
+                <a href="counseling-requests.html" class="nav-item-custom">
+                    <i class="bi bi-inbox-fill"></i> Requests Queue
+                </a>
+                <a href="sessions.html" class="nav-item-custom">
+                    <i class="bi bi-calendar2-check-fill"></i> Counseling Sessions
+                </a>
+
+                <div class="sidebar-heading">Community &amp; Groups</div>
+                <a href="support-groups.html" class="nav-item-custom active">
+                    <i class="bi bi-collection-fill"></i> Groups
+                </a>
+                <a href="discussions.html" class="nav-item-custom">
+                    <i class="bi bi-chat-left-dots-fill"></i> Q&amp;A Discussions
+                </a>
+                <a href="reports.html" class="nav-item-custom">
+                    <i class="bi bi-bar-chart-line-fill"></i> Activity Reports
+                </a>
+
+                <div class="sidebar-heading">Communications</div>
+                <a href="notifications.html" class="nav-item-custom">
+                    <i class="bi bi-bell-fill"></i> Notifications
+                </a>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="d-flex align-items-center justify-content-between">
+                    <a href="../index.html" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-globe me-1"></i> Public</a>
+                    <a href="../login.html" class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-box-arrow-right"></i></a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <div class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="sidebar-toggle-btn"><i class="bi bi-list"></i></button>
+                    <div class="topbar-search">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="groupSearchInput" placeholder="Search my assigned groups...">
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="user-profile-menu">
+                        <div class="user-avatar" style="background:#e0e7ff; color:#3730a3; border-color:#c7d2fe;">CN</div>
+                        <span class="small fw-bold d-none d-sm-inline user-name">Counselor</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="dashboard-page-body">
+                <div class="dashboard-header">
+                    <div class="dashboard-title-area">
+                        <h2>My Assigned Support Groups</h2>
+                        <ul class="breadcrumb-custom">
+                            <li><a href="dashboard.html">Counselor</a></li>
+                            <li><i class="bi bi-chevron-right small"></i></li>
+                            <li class="text-dark fw-semibold">Assigned Groups</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <button class="btn btn-outline-success btn-sm rounded-pill px-3" onclick="openPendingRequestsModal()">
+                            <i class="bi bi-inbox-fill me-1"></i> Pending Join Requests
+                            <span class="badge bg-danger rounded-pill ms-1" id="pendingRequestsBadge" style="display:none">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Groups Container -->
+                <div class="row g-4 mb-4" id="counselorGroupsContainer">
+                    <div class="col-12 text-center p-5 text-muted">
+                        <div class="spinner-border text-success" role="status"></div>
+                        <div class="mt-2 small">Loading your assigned groups from MySQL...</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Members Modal -->
+    <div class="modal fade" id="membersModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="membersModalTitle"><i class="bi bi-people-fill me-2"></i>Group Members</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 50px;">S.No</th>
+                                    <th>Member Name</th>
+                                    <th>Email</th>
+                                    <th>Role in Group</th>
+                                    <th>Joined Date</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="membersTableBody">
+                                <tr><td colspan="6" class="text-center text-muted">Loading members...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Requests Modal -->
+    <div class="modal fade" id="requestsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="bi bi-person-check-fill me-2"></i>Pending Membership Requests</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 50px;">S.No</th>
+                                    <th>Applicant Name</th>
+                                    <th>Email</th>
+                                    <th>Target Group</th>
+                                    <th>Requested Date</th>
+                                    <th class="text-end">Decision</th>
+                                </tr>
+                            </thead>
+                            <tbody id="requestsTableBody">
+                                <tr><td colspan="6" class="text-center text-muted">Loading pending requests...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/navigation.js"></script>
+    <script src="../js/interactions.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/main.js"></script>
+
+    <script>
+    let assignedGroups = [];
+
+    document.addEventListener('DOMContentLoaded', function () {
+        loadCounselorGroups();
+        loadPendingRequestsBadge();
+
+        document.getElementById('groupSearchInput').addEventListener('input', function (e) {
+            const q = e.target.value.toLowerCase().trim();
+            renderGroups(q);
+        });
+    });
+
+    function loadCounselorGroups() {
+        fetch(window.getApiUrl('/api/groups/counselor-groups'), { credentials: 'include' })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success && Array.isArray(result.data)) {
+                    assignedGroups = result.data;
+                    renderGroups();
+                } else {
+                    document.getElementById('counselorGroupsContainer').innerHTML =
+                        '<div class="col-12 p-5 text-center text-muted"><p>No groups assigned to you yet.</p></div>';
+                }
+            })
+            .catch(() => {
+                document.getElementById('counselorGroupsContainer').innerHTML =
+                    '<div class="col-12 p-5 text-center text-danger"><p>Error loading assigned groups from database.</p></div>';
+            });
+    }
+
+    function renderGroups(query) {
+        const container = document.getElementById('counselorGroupsContainer');
+        let filtered = assignedGroups;
+        if (query) {
+            filtered = filtered.filter(g =>
+                (g.groupName && g.groupName.toLowerCase().includes(query)) ||
+                (g.groupDescription && g.groupDescription.toLowerCase().includes(query)) ||
+                (g.category && g.category.toLowerCase().includes(query))
+            );
+        }
+
+        if (filtered.length === 0) {
+            container.innerHTML = `
+                <div class="col-12 p-5 text-center text-muted">
+                    <i class="bi bi-collection fs-1 d-block mb-3 text-secondary opacity-50"></i>
+                    <h5 class="fw-bold text-dark">No Groups Found</h5>
+                    <p class="small text-secondary mb-0">You currently have no support groups assigned to your profile.</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = filtered.map(g => {
+            const imgUrl = g.groupImage || '../assets/resources-wellness.png';
+            const createdDate = g.createdAt ? new Date(g.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+
+            return `
+                <div class="col-lg-6">
+                    <div class="content-card h-100 shadow-sm border-0 d-flex flex-column justify-content-between p-4 bg-white rounded-3">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill fw-semibold">
+                                    ${escapeHtml(g.category || 'General Recovery')}
+                                </span>
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill">
+                                    <i class="bi bi-shield-check me-1"></i> Assigned Moderator
+                                </span>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <img src="${escapeHtml(imgUrl)}" alt="Group" class="rounded-circle border" style="width: 58px; height: 58px; object-fit: cover;" onerror="this.src='../assets/resources-wellness.png'">
+                                <div>
+                                    <h4 class="fw-bold text-dark mb-1">${escapeHtml(g.groupName)}</h4>
+                                    <small class="text-muted"><i class="bi bi-calendar3 me-1"></i>Created ${createdDate}</small>
+                                </div>
+                            </div>
+
+                            <p class="text-secondary small mb-3" style="line-height: 1.6;">
+                                ${escapeHtml(g.groupDescription || 'Safe recovery space for peer support and clinical guidance.')}
+                            </p>
+
+                            <div class="p-3 bg-light rounded-3 mb-3 small">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-secondary">Enrolled Members:</span>
+                                    <strong class="text-dark"><i class="bi bi-people-fill text-success me-1"></i>${g.totalMembers || 0} active</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-secondary">Creator:</span>
+                                    <strong>${escapeHtml(g.creatorName || 'System Admin')}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-secondary">Assigned Counselor:</span>
+                                    <strong>${escapeHtml(g.counselorName || 'You')}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-secondary">Visibility &amp; Status:</span>
+                                    <strong class="text-capitalize">${escapeHtml((g.visibility || 'PUBLIC').toLowerCase())} &bull; ${escapeHtml(g.groupStatus || 'ACTIVE')}</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 d-flex flex-column gap-2">
+                            <a href="../group-chat.html?groupId=${g.groupId}" class="btn btn-success btn-sm rounded-pill w-100 py-2 fw-semibold">
+                                <i class="bi bi-chat-heart-fill me-1"></i> OPEN GROUP
+                            </a>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-outline-secondary btn-sm rounded-pill flex-grow-1" onclick="viewGroupMembers(${g.groupId}, '${escapeHtml(g.groupName)}')">
+                                    <i class="bi bi-people me-1"></i> View Members
+                                </button>
+                                <button class="btn btn-outline-primary btn-sm rounded-pill flex-grow-1" onclick="viewGroupRequests(${g.groupId}, '${escapeHtml(g.groupName)}')">
+                                    <i class="bi bi-person-plus me-1"></i> Requests
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function viewGroupMembers(groupId, groupName) {
+        document.getElementById('membersModalTitle').innerHTML = `<i class="bi bi-people-fill me-2"></i>Members: ${escapeHtml(groupName)}`;
+        const tbody = document.getElementById('membersTableBody');
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">Loading members...</td></tr>';
+        const modal = new bootstrap.Modal(document.getElementById('membersModal'));
+        modal.show();
+
+        fetch(window.getApiUrl(`/api/groups/${groupId}/members`), { credentials: 'include' })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success && Array.isArray(result.data)) {
+                    if (result.data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No members enrolled yet.</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = result.data.map((m, index) => {
+                        const dateStr = m.joinedAt ? new Date(m.joinedAt).toLocaleDateString() : '';
+                        const isCounselorOrAdmin = m.memberRole === 'COUNSELOR' || m.memberRole === 'ADMIN';
+                        return `
+                            <tr>
+                                <td class="text-secondary fw-semibold">${index + 1}</td>
+                                <td class="fw-bold text-dark">${escapeHtml(m.fullName || 'Member')}</td>
+                                <td><small class="text-muted">${escapeHtml(m.email || '-')}</small></td>
+                                <td>
+                                    <span class="badge ${m.memberRole === 'ADMIN' ? 'bg-danger' : m.memberRole === 'COUNSELOR' ? 'bg-success' : 'bg-secondary'} rounded-pill">
+                                        ${escapeHtml(m.memberRole)}
+                                    </span>
+                                </td>
+                                <td><small class="text-muted">${dateStr}</small></td>
+                                <td class="text-end">
+                                    ${!isCounselorOrAdmin ? `
+                                        <button class="btn btn-sm btn-outline-danger rounded-pill px-2" onclick="removeMember(${groupId}, ${m.userId}, '${escapeHtml(m.fullName)}')">
+                                            Remove
+                                        </button>
+                                    ` : '<span class="text-muted small">Staff</span>'}
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">${escapeHtml(result.message || 'Unable to load members.')}</td></tr>`;
+                }
+            })
+            .catch(() => {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger">Error loading members.</td></tr>';
+            });
+    }
+
+    function removeMember(groupId, userId, name) {
+        if (!confirm(`Are you sure you want to remove ${name} from this group?`)) return;
+        fetch(window.getApiUrl(`/api/groups/${groupId}/members/${userId}/remove`), { method: 'POST', credentials: 'include' })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    if (window.showToast) window.showToast('Member removed', 'success');
+                    loadCounselorGroups();
+                    const modalEl = document.getElementById('membersModal');
+                    bootstrap.Modal.getInstance(modalEl)?.hide();
+                } else {
+                    alert(data.message || 'Failed to remove member');
+                }
+            })
+            .catch(() => alert('Network error removing member.'));
+    }
+
+    function loadPendingRequestsBadge() {
+        fetch(window.getApiUrl('/api/groups/counselor/requests'), { credentials: 'include' })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success && Array.isArray(result.data)) {
+                    const count = result.data.length;
+                    const badge = document.getElementById('pendingRequestsBadge');
+                    if (count > 0) {
+                        badge.textContent = count;
+                        badge.style.display = 'inline-block';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                }
+            })
+            .catch(() => {});
+    }
+
+    function openPendingRequestsModal() {
+        const tbody = document.getElementById('requestsTableBody');
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">Loading pending requests...</td></tr>';
+        const modal = new bootstrap.Modal(document.getElementById('requestsModal'));
+        modal.show();
+
+        fetch(window.getApiUrl('/api/groups/counselor/requests'), { credentials: 'include' })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success && Array.isArray(result.data)) {
+                    if (result.data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No pending join requests.</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = result.data.map((r, index) => {
+                        const dateStr = r.requestedAt ? new Date(r.requestedAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : '';
+                        return `
+                            <tr>
+                                <td class="text-secondary fw-semibold">${index + 1}</td>
+                                <td class="fw-bold text-dark">${escapeHtml(r.userName || 'Member')}</td>
+                                <td><small class="text-muted">${escapeHtml(r.userEmail || '')}</small></td>
+                                <td><span class="badge bg-light text-dark border">${escapeHtml(r.groupName || 'Group')}</span></td>
+                                <td><small class="text-muted">${dateStr}</small></td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm btn-success rounded-pill px-2 me-1" onclick="reviewRequest(${r.requestId}, 'APPROVED')">
+                                        Approve
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger rounded-pill px-2" onclick="reviewRequest(${r.requestId}, 'REJECTED')">
+                                        Reject
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">${escapeHtml(result.message || 'Unable to load requests.')}</td></tr>`;
+                }
+            })
+            .catch(() => {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger">Error loading pending requests.</td></tr>';
+            });
+    }
+
+    function viewGroupRequests(groupId, groupName) {
+        const tbody = document.getElementById('requestsTableBody');
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">Loading pending requests...</td></tr>';
+        const modal = new bootstrap.Modal(document.getElementById('requestsModal'));
+        modal.show();
+
+        fetch(window.getApiUrl(`/api/groups/${groupId}/requests?status=PENDING`), { credentials: 'include' })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success && Array.isArray(result.data)) {
+                    if (result.data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No pending requests for this group.</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = result.data.map((r, index) => {
+                        const dateStr = r.requestedAt ? new Date(r.requestedAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : '';
+                        return `
+                            <tr>
+                                <td class="text-secondary fw-semibold">${index + 1}</td>
+                                <td class="fw-bold text-dark">${escapeHtml(r.userName || 'Member')}</td>
+                                <td><small class="text-muted">${escapeHtml(r.userEmail || '')}</small></td>
+                                <td><span class="badge bg-light text-dark border">${escapeHtml(r.groupName || groupName)}</span></td>
+                                <td><small class="text-muted">${dateStr}</small></td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm btn-success rounded-pill px-2 me-1" onclick="reviewRequest(${r.requestId}, 'APPROVED')">
+                                        Approve
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger rounded-pill px-2" onclick="reviewRequest(${r.requestId}, 'REJECTED')">
+                                        Reject
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">${escapeHtml(result.message || 'Unable to load requests.')}</td></tr>`;
+                }
+            })
+            .catch(() => {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger">Error loading group requests.</td></tr>';
+            });
+    }
+
+    function reviewRequest(requestId, status) {
+        fetch(window.getApiUrl(`/api/groups/requests/${requestId}/review`), {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: status })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                if (window.showToast) window.showToast(`Request ${status.toLowerCase()} successfully`, 'success');
+                openPendingRequestsModal();
+                loadCounselorGroups();
+                loadPendingRequestsBadge();
+            } else {
+                alert(data.message || 'Error updating request');
+            }
+        });
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/[&<>"']/g, function (m) {
+            return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+        });
+    }
+    </script>
+</body>
+</html>
