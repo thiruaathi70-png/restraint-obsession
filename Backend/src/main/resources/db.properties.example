@@ -1,0 +1,16 @@
+# Copy to db.properties for local use. Never commit real credentials.
+db.driver=com.mysql.jdbc.Driver
+db.url=jdbc:mysql://localhost:3306/restraint_obsession?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true
+db.username=root
+db.password=
+
+smtp.host=
+smtp.port=587
+smtp.username=
+smtp.password=
+smtp.from=support@example.com
+smtp.auth=true
+smtp.starttls=true
+smtp.mock=true
+
+app.baseUrl=http://localhost:8080/RESTRAINT_OBSESSION
