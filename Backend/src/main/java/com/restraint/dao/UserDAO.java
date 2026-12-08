@@ -1,6 +1,5 @@
 package com.restraint.dao;
 
-import com.restraint.dao;
 import com.restraint.config.DBConnection;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
