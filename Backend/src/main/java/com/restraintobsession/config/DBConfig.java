@@ -176,7 +176,7 @@ public class DBConfig {
             String trimmed = requestFallback.trim();
             return trimmed.endsWith("/") ? trimmed.substring(0, trimmed.length() - 1) : trimmed;
         }
-        return "http://localhost:8080/Restraint_Obsession_FullStack";
+        return "http://localhost:8080/RESTRAINT_OBSESSION";
     }
     public static int getOtpExpiryMinutes() { return otpExpiryMinutes; }
     public static int getOtpMaxAttempts() { return otpMaxAttempts; }

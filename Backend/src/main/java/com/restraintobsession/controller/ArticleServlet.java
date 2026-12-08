@@ -38,17 +38,22 @@ public class ArticleServlet extends BaseServlet {
             int limit = Math.min(100, parsePositiveInt(request.getParameter("limit"), 50));
             int offset = (page - 1) * limit;
 
-            List<Article> articles = articleDAO.listArticles(status, category, search, limit, offset);
-            int total = articleDAO.countArticles(status, category, search);
-            List<String> categories = articleDAO.listCategories(isAdmin ? "ALL" : "PUBLISHED");
+            try {
+                List<Article> articles = articleDAO.listArticlesOrThrow(status, category, search, limit, offset);
+                int total = articleDAO.countArticlesOrThrow(status, category, search);
+                List<String> categories = articleDAO.listCategoriesOrThrow(isAdmin ? "ALL" : "PUBLISHED");
 
-            Map<String, Object> data = new HashMap<>();
-            data.put("articles", articles);
-            data.put("total", total);
-            data.put("page", page);
-            data.put("limit", limit);
-            data.put("categories", categories);
-            sendSuccess(response, "Articles retrieved", data);
+                Map<String, Object> data = new HashMap<>();
+                data.put("articles", articles);
+                data.put("total", total);
+                data.put("page", page);
+                data.put("limit", limit);
+                data.put("categories", categories);
+                sendSuccess(response, "Articles retrieved", data);
+            } catch (java.sql.SQLException e) {
+                getServletContext().log("Database error loading articles", e);
+                sendError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Unable to load articles from database.");
+            }
             return;
         }
 

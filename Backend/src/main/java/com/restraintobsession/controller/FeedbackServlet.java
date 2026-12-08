@@ -25,8 +25,13 @@ public class FeedbackServlet extends BaseServlet {
         }
 
         String status = request.getParameter("status");
-        List<Feedback> list = feedbackDAO.listAll(status);
-        sendSuccess(response, "Feedback records retrieved", list);
+        try {
+            List<Feedback> list = feedbackDAO.listAllOrThrow(status);
+            sendSuccess(response, "Feedback records retrieved", list);
+        } catch (java.sql.SQLException e) {
+            getServletContext().log("Database error loading feedback", e);
+            sendError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Unable to load feedback records from database.");
+        }
     }
 
     @Override

@@ -50,14 +50,19 @@ public class NotificationServlet extends BaseServlet {
             try { limit = Integer.parseInt(limitParam); } catch (NumberFormatException ignored) {}
         }
 
-        List<Notification> list = notificationDAO.listByUser(userId, limit, filter);
-        int unread = notificationDAO.countUnread(userId);
+        try {
+            List<Notification> list = notificationDAO.listByUserOrThrow(userId, limit, filter);
+            int unread = notificationDAO.countUnreadOrThrow(userId);
 
-        Map<String, Object> data = new HashMap<>();
-        data.put("notifications", list);
-        data.put("unreadCount", unread);
+            Map<String, Object> data = new HashMap<>();
+            data.put("notifications", list);
+            data.put("unreadCount", unread);
 
-        sendSuccess(response, "Notifications retrieved", data);
+            sendSuccess(response, "Notifications retrieved", data);
+        } catch (java.sql.SQLException e) {
+            getServletContext().log("Database error loading notifications", e);
+            sendError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Unable to load notifications from database.");
+        }
     }
 
     @Override

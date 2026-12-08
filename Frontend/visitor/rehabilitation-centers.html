@@ -110,7 +110,7 @@
             var gridEl = document.getElementById('visitorCentersGrid');
             var timer = null;
 
-            fetch('../api/rehab-centers/filters')
+            fetch(window.getApiUrl('/api/rehab-centers/filters'), { credentials: 'include' })
                 .then(function (r) { return r.json(); })
                 .then(function (res) {
                     if (!res || !res.success || !res.data) return;
@@ -135,7 +135,7 @@
                 if (districtEl.value) qs.set('district', districtEl.value);
                 if (cityEl.value) qs.set('city', cityEl.value);
 
-                fetch('../api/rehab-centers?' + qs.toString(), { credentials: 'include' })
+                fetch(window.getApiUrl('/api/rehab-centers?' + qs.toString()), { credentials: 'include' })
                     .then(function (r) { return r.json(); })
                     .then(function (res) {
                         var list = (res && res.success && Array.isArray(res.data)) ? res.data : [];

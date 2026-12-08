@@ -49,6 +49,15 @@ public class FeedbackDAO {
     }
 
     public List<Feedback> listAll(String statusFilter) {
+        try {
+            return listAllOrThrow(statusFilter);
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error listing feedback", e);
+            return new ArrayList<>();
+        }
+    }
+
+    public List<Feedback> listAllOrThrow(String statusFilter) throws SQLException {
         List<Feedback> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder("SELECT * FROM feedback WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
@@ -79,8 +88,6 @@ public class FeedbackDAO {
                     list.add(fb);
                 }
             }
-        } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error listing feedback", e);
         }
         return list;
     }

@@ -139,7 +139,7 @@
             var debounceTimer = null;
 
             function loadFilters() {
-                fetch('api/rehab-centers/filters')
+                fetch(window.getApiUrl('/api/rehab-centers/filters'), { credentials: 'include' })
                     .then(function (r) { return r.json(); })
                     .then(function (res) {
                         if (!res || !res.success || !res.data) return;
@@ -170,7 +170,7 @@
 
                 gridEl.innerHTML = '<div class="col-12 text-center py-5 text-muted"><div class="spinner-border text-primary"></div><p class="mt-2">Searching rehabilitation centers...</p></div>';
 
-                fetch('api/rehab-centers?' + qs.toString(), { credentials: 'include' })
+                fetch(window.getApiUrl('/api/rehab-centers?' + qs.toString()), { credentials: 'include' })
                     .then(function (r) { return r.json(); })
                     .then(function (res) {
                         var centers = (res && res.success && Array.isArray(res.data)) ? res.data : [];

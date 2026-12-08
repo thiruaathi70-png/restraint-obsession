@@ -1,0 +1,19 @@
+# Java/Maven outputs
+Backend/target/
+Backend/build/
+Backend/dist/
+*.class
+*.war
+*.ear
+
+# Local configuration and secrets
+**/db.properties
+.env
+.env.*
+*.log
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -108,17 +108,32 @@ public abstract class BaseServlet extends HttpServlet {
     }
 
     protected String getAppBaseUrl(HttpServletRequest request) {
-        String scheme = request.getScheme();
-        String serverName = request.getServerName();
+        String configured = com.restraintobsession.config.DBConfig.getAppBaseUrl();
+        if (configured != null && !configured.trim().isEmpty()) {
+            String trimmed = configured.trim();
+            return trimmed.endsWith("/") ? trimmed.substring(0, trimmed.length() - 1) : trimmed;
+        }
+
+        String forwardedProto = request.getHeader("X-Forwarded-Proto");
+        String forwardedHost = request.getHeader("X-Forwarded-Host");
+        String scheme = (forwardedProto != null && !forwardedProto.trim().isEmpty())
+                ? forwardedProto.split(",")[0].trim()
+                : request.getScheme();
+        String host = (forwardedHost != null && !forwardedHost.trim().isEmpty())
+                ? forwardedHost.split(",")[0].trim()
+                : request.getServerName();
         int serverPort = request.getServerPort();
         String contextPath = request.getContextPath();
 
         StringBuilder sb = new StringBuilder();
-        sb.append(scheme).append("://").append(serverName);
-        if ((scheme.equals("http") && serverPort != 80) || (scheme.equals("https") && serverPort != 443)) {
-            sb.append(":").append(serverPort);
+        sb.append(scheme).append("://").append(host);
+        if (forwardedHost == null || forwardedHost.trim().isEmpty()) {
+            if (("http".equalsIgnoreCase(scheme) && serverPort != 80)
+                    || ("https".equalsIgnoreCase(scheme) && serverPort != 443)) {
+                sb.append(":").append(serverPort);
+            }
         }
-        sb.append(contextPath);
+        sb.append(contextPath != null ? contextPath : "");
         return sb.toString();
     }
 }

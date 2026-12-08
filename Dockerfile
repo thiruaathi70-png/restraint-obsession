@@ -17,6 +17,8 @@ FROM tomcat:9.0-jre8-temurin
 ENV PORT=10000
 
 RUN sed -i 's/port="8080"/port="10000"/' \
+    /usr/local/tomcat/conf/server.xml && \
+    sed -i 's|</Host>|<Valve className="org.apache.catalina.valves.RemoteIpValve" protocolHeader="x-forwarded-proto" /></Host>|' \
     /usr/local/tomcat/conf/server.xml
 
 COPY --from=build \

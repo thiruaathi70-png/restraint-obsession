@@ -384,6 +384,17 @@ public final class SessionUtil implements Serializable {
     }
 
     /**
+     * Refreshes the current active session's authentication timestamp after the logged-in
+     * user changes their own password, keeping this session valid while prior sessions remain invalidated.
+     */
+    public static void refreshSessionAuthTime(HttpSession session) {
+        if (session != null) {
+            session.setAttribute(ATTR_SESSION_AUTH_TIME, System.currentTimeMillis() + 2000L);
+            session.setAttribute("mustChangePassword", false);
+        }
+    }
+
+    /**
      * Checks whether the authenticated session is still valid after any password reset/change,
      * role change, or account suspension/deactivation.
      */

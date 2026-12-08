@@ -34,6 +34,8 @@ public class AuthServlet extends BaseServlet {
 
         if ("/me".equalsIgnoreCase(pathInfo)) {
             handleSessionCheck(request, response);
+        } else if ("/ws-token".equalsIgnoreCase(pathInfo)) {
+            handleWsToken(request, response);
         } else {
             sendError(response, HttpServletResponse.SC_NOT_FOUND, "Resource not found");
         }
@@ -74,6 +76,9 @@ public class AuthServlet extends BaseServlet {
                 break;
             case "/change-password":
                 handleChangePassword(request, response);
+                break;
+            case "/ws-token":
+                handleWsToken(request, response);
                 break;
             default:
                 sendError(response, HttpServletResponse.SC_NOT_FOUND, "Unknown authentication endpoint: " + pathInfo);
@@ -448,7 +453,7 @@ public class AuthServlet extends BaseServlet {
 
         AuthResult result = authService.changePassword(userId, currentPassword, newPassword, confirmPassword, ip);
         if (result.success) {
-            session.setAttribute("mustChangePassword", false);
+            com.restraintobsession.security.SessionUtil.refreshSessionAuthTime(session);
             Map<String, Object> resp = new HashMap<>(result.data);
             resp.put("success", true);
             resp.put("message", result.message);
@@ -456,5 +461,24 @@ public class AuthServlet extends BaseServlet {
         } else {
             sendError(response, HttpServletResponse.SC_BAD_REQUEST, result.error);
         }
+    }
+
+    private void handleWsToken(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        HttpSession session = request.getSession(false);
+        Long userId = com.restraintobsession.security.SessionUtil.getUserId(session);
+        if (!com.restraintobsession.security.SessionUtil.isAuthenticated(session)
+                || userId == null
+                || !com.restraintobsession.security.SessionUtil.isSessionStillValid(session, userId)) {
+            sendError(response, HttpServletResponse.SC_UNAUTHORIZED, "Authentication required for WebSocket token.");
+            return;
+        }
+        String role = com.restraintobsession.security.SessionUtil.getUserRole(session);
+        String name = com.restraintobsession.security.SessionUtil.getUserName(session);
+        String email = com.restraintobsession.security.SessionUtil.getUserEmail(session);
+        String token = com.restraintobsession.websocket.WsTokenUtil.issueTicket(userId, role, name, email);
+        Map<String, Object> data = new HashMap<>();
+        data.put("wsToken", token);
+        data.put("expiresInSeconds", 60);
+        sendSuccess(response, "WebSocket token issued", data);
     }
 }

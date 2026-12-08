@@ -66,6 +66,15 @@ public class NotificationDAO {
     }
 
     public List<Notification> listByUser(long userId, int limit, String filter) {
+        try {
+            return listByUserOrThrow(userId, limit, filter);
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error listing notifications for user: " + userId, e);
+            return new ArrayList<>();
+        }
+    }
+
+    public List<Notification> listByUserOrThrow(long userId, int limit, String filter) throws SQLException {
         List<Notification> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder("SELECT * FROM notifications WHERE user_id = ? ");
         if ("UNREAD".equalsIgnoreCase(filter)) {
@@ -87,7 +96,7 @@ public class NotificationDAO {
                     n.setTitle(rs.getString("title"));
                     n.setMessage(rs.getString("message"));
                     n.setNotificationType(rs.getString("notification_type"));
-                    n.setRelatedId(rs.getObject("related_id") != null ? rs.getLong("related_id") : null);
+                    try { n.setRelatedId(rs.getObject("related_id") != null ? rs.getLong("related_id") : null); } catch (SQLException ignored) {}
                     try { n.setRelatedGroupId(rs.getObject("related_group_id") != null ? rs.getLong("related_group_id") : null); } catch (SQLException ignored) {}
                     try { n.setRelatedRequestId(rs.getObject("related_request_id") != null ? rs.getLong("related_request_id") : null); } catch (SQLException ignored) {}
                     try { n.setActionUrl(rs.getString("action_url")); } catch (SQLException ignored) {}
@@ -96,13 +105,20 @@ public class NotificationDAO {
                     list.add(n);
                 }
             }
-        } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error listing notifications for user: " + userId, e);
         }
         return list;
     }
 
     public int countUnread(long userId) {
+        try {
+            return countUnreadOrThrow(userId);
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error counting unread notifications for user: " + userId, e);
+            return 0;
+        }
+    }
+
+    public int countUnreadOrThrow(long userId) throws SQLException {
         String sql = "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0";
         try (Connection conn = DBConfig.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -110,8 +126,6 @@ public class NotificationDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) return rs.getInt(1);
             }
-        } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error counting unread notifications for user: " + userId, e);
         }
         return 0;
     }

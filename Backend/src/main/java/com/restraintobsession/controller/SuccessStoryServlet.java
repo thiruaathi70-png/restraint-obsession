@@ -46,11 +46,16 @@ public class SuccessStoryServlet extends BaseServlet {
                 statusFilter = "APPROVED";
             }
 
-            List<SuccessStory> stories = storyDAO.listStories(statusFilter, search, userFilter, 100, 0);
-            Map<String, Object> data = new HashMap<>();
-            data.put("stories", stories);
-            data.put("total", stories.size());
-            sendSuccess(response, "Success stories retrieved", data);
+            try {
+                List<SuccessStory> stories = storyDAO.listStoriesOrThrow(statusFilter, search, userFilter, 100, 0);
+                Map<String, Object> data = new HashMap<>();
+                data.put("stories", stories);
+                data.put("total", stories.size());
+                sendSuccess(response, "Success stories retrieved", data);
+            } catch (java.sql.SQLException e) {
+                getServletContext().log("Database error loading success stories", e);
+                sendError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Unable to load success stories from database.");
+            }
             return;
         }
 

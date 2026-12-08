@@ -1110,11 +1110,9 @@
             });
 
             // Real-Time Request Status & Dashboard Synchronization
+            (async function () {
             try {
-                const loc = window.location;
-                const wsProto = loc.protocol === 'https:' ? 'wss:' : 'ws:';
-                const wsUrl = `${wsProto}//${loc.host}${window.getContextPath()}/ws/consultation`;
-                const ws = new WebSocket(wsUrl);
+                const ws = await window.createAuthenticatedWebSocket('/ws/consultation');
 
                 ws.onopen = function () {
                     if (window.currentUser && window.currentUser.id) {
@@ -1134,6 +1132,7 @@
                     } catch (e) {}
                 };
             } catch (e) {}
+            })();
 
             // Safe Periodic AJAX Polling fallback (Req 5)
             setInterval(function () {

@@ -19,6 +19,16 @@ public class RehabilitationCenterDAO {
 
     public List<RehabilitationCenter> listActiveFiltered(String search, String districtFilter,
                                                            String cityFilter, String categoryFilter) {
+        try {
+            return listActiveFilteredOrThrow(search, districtFilter, cityFilter, categoryFilter);
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error listing active filtered rehab centers", e);
+            return new ArrayList<>();
+        }
+    }
+
+    public List<RehabilitationCenter> listActiveFilteredOrThrow(String search, String districtFilter,
+                                                                  String cityFilter, String categoryFilter) throws SQLException {
         List<RehabilitationCenter> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder("SELECT * FROM rehabilitation_centers WHERE status = 'ACTIVE' ");
         List<Object> params = new ArrayList<>();
@@ -61,13 +71,20 @@ public class RehabilitationCenterDAO {
                     list.add(mapCenter(rs));
                 }
             }
-        } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error listing active filtered rehab centers", e);
         }
         return list;
     }
 
     public List<String> listDistinctDistricts() {
+        try {
+            return listDistinctDistrictsOrThrow();
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error listing distinct rehab districts", e);
+            return new ArrayList<>();
+        }
+    }
+
+    public List<String> listDistinctDistrictsOrThrow() throws SQLException {
         List<String> list = new ArrayList<>();
         String sql = "SELECT DISTINCT TRIM(district) AS val FROM rehabilitation_centers "
                    + "WHERE status = 'ACTIVE' AND district IS NOT NULL AND TRIM(district) <> '' "
@@ -78,13 +95,20 @@ public class RehabilitationCenterDAO {
             while (rs.next()) {
                 list.add(rs.getString("val"));
             }
-        } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error listing distinct rehab districts", e);
         }
         return list;
     }
 
     public List<String> listDistinctCities() {
+        try {
+            return listDistinctCitiesOrThrow();
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error listing distinct rehab cities", e);
+            return new ArrayList<>();
+        }
+    }
+
+    public List<String> listDistinctCitiesOrThrow() throws SQLException {
         List<String> list = new ArrayList<>();
         String sql = "SELECT DISTINCT TRIM(city) AS val FROM rehabilitation_centers "
                    + "WHERE status = 'ACTIVE' AND city IS NOT NULL AND TRIM(city) <> '' "
@@ -95,13 +119,20 @@ public class RehabilitationCenterDAO {
             while (rs.next()) {
                 list.add(rs.getString("val"));
             }
-        } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error listing distinct rehab cities", e);
         }
         return list;
     }
 
     public List<RehabilitationCenter> listAll(String search, String status) {
+        try {
+            return listAllOrThrow(search, status);
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error listing all rehab centers for admin", e);
+            return new ArrayList<>();
+        }
+    }
+
+    public List<RehabilitationCenter> listAllOrThrow(String search, String status) throws SQLException {
         List<RehabilitationCenter> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder("SELECT * FROM rehabilitation_centers WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
@@ -130,8 +161,6 @@ public class RehabilitationCenterDAO {
                     list.add(mapCenter(rs));
                 }
             }
-        } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error listing all rehab centers for admin", e);
         }
         return list;
     }

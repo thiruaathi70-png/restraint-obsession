@@ -38,14 +38,19 @@ public class GroupServlet extends BaseServlet {
         String pathInfo = request.getPathInfo();
         if (pathInfo == null || "/".equals(pathInfo) || "".equals(pathInfo)) {
             // GET /api/groups - List all groups
-            String search = request.getParameter("search");
-            String category = request.getParameter("category");
-            String status = request.getParameter("status");
-            if (status == null || status.trim().isEmpty()) {
-                status = "ADMIN".equalsIgnoreCase(currentRole) ? "ALL" : "ACTIVE";
+            try {
+                String search = request.getParameter("search");
+                String category = request.getParameter("category");
+                String status = request.getParameter("status");
+                if (status == null || status.trim().isEmpty()) {
+                    status = "ADMIN".equalsIgnoreCase(currentRole) ? "ALL" : "ACTIVE";
+                }
+                List<Group> groups = groupDAO.listGroupsOrThrow(search, category, status, currentUserId);
+                sendSuccess(response, "Groups retrieved", groups);
+            } catch (java.sql.SQLException e) {
+                getServletContext().log("Database error loading groups", e);
+                sendError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Unable to load support groups from database.");
             }
-            List<Group> groups = groupDAO.listGroups(search, category, status, currentUserId);
-            sendSuccess(response, "Groups retrieved", groups);
             return;
         }
 
@@ -53,8 +58,13 @@ public class GroupServlet extends BaseServlet {
 
         if (parts.length >= 2 && "my-groups".equalsIgnoreCase(parts[1])) {
             // GET /api/groups/my-groups
-            List<Group> userGroups = groupDAO.listUserJoinedGroups(currentUserId);
-            sendSuccess(response, "My groups retrieved", userGroups);
+            try {
+                List<Group> userGroups = groupDAO.listUserJoinedGroupsOrThrow(currentUserId);
+                sendSuccess(response, "My groups retrieved", userGroups);
+            } catch (java.sql.SQLException e) {
+                getServletContext().log("Database error loading joined groups", e);
+                sendError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Unable to load joined groups from database.");
+            }
             return;
         }
 
@@ -64,8 +74,13 @@ public class GroupServlet extends BaseServlet {
                 sendError(response, HttpServletResponse.SC_FORBIDDEN, "Counselor role required.");
                 return;
             }
-            List<Group> counselorGroups = groupDAO.listCounselorAssignedGroups(currentUserId);
-            sendSuccess(response, "Assigned counselor groups retrieved", counselorGroups);
+            try {
+                List<Group> counselorGroups = groupDAO.listCounselorAssignedGroupsOrThrow(currentUserId);
+                sendSuccess(response, "Assigned counselor groups retrieved", counselorGroups);
+            } catch (java.sql.SQLException e) {
+                getServletContext().log("Database error loading counselor groups", e);
+                sendError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Unable to load assigned groups from database.");
+            }
             return;
         }
 

@@ -403,7 +403,7 @@
         }
 
         // Verify session authorization via Server API
-        fetch(window.getApiUrl(`/api/counseling-requests/${reqId}/session-access`))
+        fetch(window.getApiUrl(`/api/counseling-requests/${reqId}/session-access`), { credentials: 'include' })
             .then(res => {
                 if (res.status === 401) {
                     window.location.href = window.getContextPath() + '/login.html?return_url=' + encodeURIComponent(window.location.href);
@@ -706,12 +706,9 @@
         }, 1000);
     }
 
-    function initRoomWebSocket(roomId) {
+    async function initRoomWebSocket(roomId) {
         try {
-            const loc = window.location;
-            const wsProto = loc.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsUrl = `${wsProto}//${loc.host}${window.getContextPath()}/ws/consultation`;
-            ws = new WebSocket(wsUrl);
+            ws = await window.createAuthenticatedWebSocket('/ws/consultation');
 
             ws.onopen = function () {
                 ws.send(JSON.stringify({ type: 'JOIN_ROOM', roomId: roomId }));

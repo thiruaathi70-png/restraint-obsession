@@ -1,6 +1,5 @@
 package com.restraint.config;
 
-import com.restraint.config.DBConnection;
 import java.io.InputStream;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -61,16 +60,23 @@ public class DBConnection {
 
         // Allow environment overrides
         String envUrl = System.getenv("DB_URL");
-        if (envUrl != null && !envUrl.isEmpty()) {
-            url = envUrl;
+        if (envUrl != null && !envUrl.trim().isEmpty()) {
+            url = envUrl.trim();
         }
-        String envUser = System.getenv("DB_USER");
-        if (envUser != null && !envUser.isEmpty()) {
-            username = envUser;
+        String envUser = System.getenv("DB_USERNAME");
+        if (envUser == null || envUser.trim().isEmpty()) {
+            envUser = System.getenv("DB_USER");
+        }
+        if (envUser != null && !envUser.trim().isEmpty()) {
+            username = envUser.trim();
         }
         String envPass = System.getenv("DB_PASSWORD");
         if (envPass != null) {
-            password = envPass;
+            password = envPass.trim();
+        }
+        String envDriver = System.getenv("DB_DRIVER");
+        if (envDriver != null && !envDriver.trim().isEmpty()) {
+            driver = envDriver.trim();
         }
     }
 

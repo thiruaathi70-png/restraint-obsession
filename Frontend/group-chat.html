@@ -504,7 +504,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         // Parse current user from auth guard or API
-        fetch(window.getApiUrl('/api/auth/me'))
+        fetch(window.getApiUrl('/api/auth/me'), { credentials: 'include', cache: 'no-store' })
             .then(res => res.json())
             .then(authData => {
                 if (authData.authenticated && authData.user) {
@@ -917,7 +917,7 @@
     // WEBSOCKET REAL-TIME IMPLEMENTATION WITH FALLBACK
     // =========================================================================
 
-    function connectWebSocket(groupId) {
+    async function connectWebSocket(groupId) {
         if (wsReconnectTimer) {
             clearTimeout(wsReconnectTimer);
             wsReconnectTimer = null;
@@ -931,13 +931,8 @@
             pollingInterval = null;
         }
 
-        const protocol = (window.location.protocol === 'https:') ? 'wss:' : 'ws:';
-        const host = window.location.host;
-        const ctx = window.getContextPath();
-        const wsUrl = `${protocol}//${host}${ctx}/ws/group-chat`;
-
         try {
-            ws = new WebSocket(wsUrl);
+            ws = await window.createAuthenticatedWebSocket('/ws/group-chat');
             ws._intentionalClose = false;
 
             ws.onopen = function () {

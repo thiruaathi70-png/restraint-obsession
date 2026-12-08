@@ -256,6 +256,15 @@ public class GroupDAO {
     // =========================================================================
 
     public List<Group> listGroups(String search, String category, String status, Long currentUserId) {
+        try {
+            return listGroupsOrThrow(search, category, status, currentUserId);
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error listing groups", e);
+            return new ArrayList<>();
+        }
+    }
+
+    public List<Group> listGroupsOrThrow(String search, String category, String status, Long currentUserId) throws SQLException {
         List<Group> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder("SELECT g.*, ")
             .append("u_creator.full_name AS creator_name, ")
@@ -305,13 +314,20 @@ public class GroupDAO {
                     list.add(mapGroup(rs));
                 }
             }
-        } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error listing groups", e);
         }
         return list;
     }
 
     public List<Group> listCounselorAssignedGroups(long counselorId) {
+        try {
+            return listCounselorAssignedGroupsOrThrow(counselorId);
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error listing counselor assigned groups for counselor: " + counselorId, e);
+            return new ArrayList<>();
+        }
+    }
+
+    public List<Group> listCounselorAssignedGroupsOrThrow(long counselorId) throws SQLException {
         List<Group> list = new ArrayList<>();
         String sql = "SELECT g.*, "
                    + "u_creator.full_name AS creator_name, "
@@ -334,13 +350,20 @@ public class GroupDAO {
                     list.add(mapGroup(rs));
                 }
             }
-        } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error listing counselor assigned groups for counselor: " + counselorId, e);
         }
         return list;
     }
 
     public List<Group> listUserJoinedGroups(long userId) {
+        try {
+            return listUserJoinedGroupsOrThrow(userId);
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error listing joined groups for user: " + userId, e);
+            return new ArrayList<>();
+        }
+    }
+
+    public List<Group> listUserJoinedGroupsOrThrow(long userId) throws SQLException {
         List<Group> list = new ArrayList<>();
         String sql = "SELECT g.*, "
                    + "u_creator.full_name AS creator_name, "
@@ -369,8 +392,6 @@ public class GroupDAO {
                     list.add(g);
                 }
             }
-        } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error listing joined groups for user: " + userId, e);
         }
         return list;
     }

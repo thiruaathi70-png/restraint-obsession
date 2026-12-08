@@ -456,11 +456,9 @@
         loadCounselorDashboardData();
 
         // Real-time synchronization
+        (async function () {
         try {
-            const loc = window.location;
-            const wsProto = loc.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsUrl = `${wsProto}//${loc.host}${window.getContextPath()}/ws/consultation`;
-            const ws = new WebSocket(wsUrl);
+            const ws = await window.createAuthenticatedWebSocket('/ws/consultation');
 
             ws.onopen = function () {
                 if (window.currentUser && window.currentUser.id) {
@@ -491,6 +489,7 @@
                 } catch (e) {}
             };
         } catch (e) {}
+        })();
 
         // Periodic AJAX polling fallback
         setInterval(function () {

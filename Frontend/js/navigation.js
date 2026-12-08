@@ -3,6 +3,92 @@
  * Handles active links, navigation behavior, back-to-top, and role quick-switch
  */
 
+window.RO_CONFIG = window.RO_CONFIG || {
+    RENDER_BACKEND_URL: 'https://restraint-obsession.onrender.com',
+    API_BASE_URL: ''
+};
+
+if (typeof window.getContextPath !== 'function') {
+    window.getContextPath = function () {
+        const path = window.location.pathname;
+        const lower = path.toLowerCase();
+        if (lower.startsWith('/restraint')) {
+            const nextSlash = path.indexOf('/', 1);
+            return nextSlash !== -1 ? path.substring(0, nextSlash) : path;
+        }
+        return '';
+    };
+}
+
+if (typeof window.getApiUrl !== 'function') {
+    window.getApiUrl = function (endpoint) {
+        const clean = endpoint.startsWith('/') ? endpoint : '/' + endpoint;
+        const configuredBase = (window.RO_CONFIG && window.RO_CONFIG.API_BASE_URL)
+            ? window.RO_CONFIG.API_BASE_URL.replace(/\/+$/, '')
+            : '';
+        if (configuredBase) {
+            return configuredBase + clean;
+        }
+        return window.getContextPath() + clean;
+    };
+}
+
+if (typeof window.getWsBaseUrl !== 'function') {
+    window.getWsBaseUrl = function () {
+        const loc = window.location;
+        const hostLower = (loc.hostname || '').toLowerCase();
+        if (hostLower.endsWith('.vercel.app') && window.RO_CONFIG && window.RO_CONFIG.RENDER_BACKEND_URL) {
+            return window.RO_CONFIG.RENDER_BACKEND_URL
+                .replace(/^https:/i, 'wss:')
+                .replace(/^http:/i, 'ws:')
+                .replace(/\/+$/, '');
+        }
+        const wsProto = loc.protocol === 'https:' ? 'wss:' : 'ws:';
+        return `${wsProto}//${loc.host}${window.getContextPath()}`;
+    };
+}
+
+if (typeof window.createAuthenticatedWebSocket !== 'function') {
+    window.createAuthenticatedWebSocket = async function (wsPath) {
+        const cleanPath = wsPath.startsWith('/') ? wsPath : '/' + wsPath;
+        const baseWs = window.getWsBaseUrl();
+        let wsUrl = `${baseWs}${cleanPath}`;
+        try {
+            const tokenRes = await fetch(window.getApiUrl('/api/auth/ws-token'), {
+                method: 'POST',
+                credentials: 'include',
+                cache: 'no-store'
+            });
+            if (tokenRes.ok) {
+                const tokenJson = await tokenRes.json();
+                const token = tokenJson && tokenJson.data && tokenJson.data.wsToken;
+                if (token) {
+                    wsUrl += (wsUrl.includes('?') ? '&' : '?') + 'wsToken=' + encodeURIComponent(token);
+                }
+            }
+        } catch (e) {
+            // Fallback to cookie-based WS handshake if same-origin
+        }
+        return new WebSocket(wsUrl);
+    };
+}
+
+if (!window.__roFetchPatched && typeof window.fetch === 'function') {
+    window.__roFetchPatched = true;
+    const origFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+        const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+        if (urlStr.includes('/api/')) {
+            const opts = init ? Object.assign({}, init) : {};
+            if (!opts.credentials) {
+                opts.credentials = 'include';
+            }
+            return origFetch(input, opts);
+        }
+        return origFetch(input, init);
+    };
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     initSharedSidebar();
     initActiveNav();
@@ -216,8 +302,8 @@ function initPublicAuthNavbar() {
         return '';
     };
 
-    const ctx = getCtx();
-    fetch(ctx + '/api/auth/me', {
+    const apiMeUrl = window.getApiUrl('/api/auth/me');
+    fetch(apiMeUrl, {
         headers: { 'Accept': 'application/json' },
         credentials: 'include',
         cache: 'no-store'
@@ -235,7 +321,7 @@ function initPublicAuthNavbar() {
             'ADMIN': '/admin/dashboard.html',
             'VISITOR': '/visitor/awareness.html'
         };
-        const dashHref = ctx + (dashMap[role] || '/index.html');
+        const dashHref = getCtx() + (dashMap[role] || '/index.html');
 
         navActions.textContent = '';
 
@@ -263,9 +349,9 @@ function initPublicAuthNavbar() {
             if (typeof window.handleLogout === 'function') {
                 window.handleLogout(e);
             } else {
-                fetch(ctx + '/api/auth/logout', { method: 'POST', credentials: 'include', cache: 'no-store' })
+                fetch(window.getApiUrl('/api/auth/logout'), { method: 'POST', credentials: 'include', cache: 'no-store' })
                     .finally(function () {
-                        window.location.replace(ctx + '/login.html?logout=1');
+                        window.location.replace(getCtx() + '/login.html?logout=1');
                     });
             }
         });

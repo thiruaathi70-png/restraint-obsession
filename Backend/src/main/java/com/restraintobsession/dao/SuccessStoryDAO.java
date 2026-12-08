@@ -35,6 +35,15 @@ public class SuccessStoryDAO {
     }
 
     public List<SuccessStory> listStories(String statusFilter, String search, Long userIdFilter, int limit, int offset) {
+        try {
+            return listStoriesOrThrow(statusFilter, search, userIdFilter, limit, offset);
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error listing success stories", e);
+            return new ArrayList<>();
+        }
+    }
+
+    public List<SuccessStory> listStoriesOrThrow(String statusFilter, String search, Long userIdFilter, int limit, int offset) throws SQLException {
         List<SuccessStory> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder(BASE_SELECT + "WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
@@ -70,8 +79,6 @@ public class SuccessStoryDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) list.add(mapRow(rs));
             }
-        } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error listing success stories", e);
         }
         return list;
     }

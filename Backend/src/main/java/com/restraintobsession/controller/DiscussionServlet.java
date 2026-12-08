@@ -45,8 +45,13 @@ public class DiscussionServlet extends BaseServlet {
                 status = "ALL";
             }
 
-            List<Discussion> list = discussionDAO.listDiscussionsScoped(status, category, search, userId, role, assignedOnly);
-            sendSuccess(response, "Discussions retrieved", list);
+            try {
+                List<Discussion> list = discussionDAO.listDiscussionsScopedOrThrow(status, category, search, userId, role, assignedOnly);
+                sendSuccess(response, "Discussions retrieved", list);
+            } catch (java.sql.SQLException e) {
+                getServletContext().log("Database error loading discussions", e);
+                sendError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Unable to load discussions from database.");
+            }
 
         } else if (path.matches("^/\\d+$")) {
             long id = Long.parseLong(path.substring(1));

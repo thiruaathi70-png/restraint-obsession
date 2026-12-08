@@ -37,6 +37,15 @@ public class ArticleDAO {
     }
 
     public List<Article> listArticles(String statusFilter, String categoryFilter, String search, int limit, int offset) {
+        try {
+            return listArticlesOrThrow(statusFilter, categoryFilter, search, limit, offset);
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error listing awareness articles", e);
+            return new ArrayList<>();
+        }
+    }
+
+    public List<Article> listArticlesOrThrow(String statusFilter, String categoryFilter, String search, int limit, int offset) throws SQLException {
         List<Article> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder(BASE_SELECT + "WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
@@ -58,13 +67,20 @@ public class ArticleDAO {
                     list.add(mapRow(rs));
                 }
             }
-        } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error listing awareness articles", e);
         }
         return list;
     }
 
     public int countArticles(String statusFilter, String categoryFilter, String search) {
+        try {
+            return countArticlesOrThrow(statusFilter, categoryFilter, search);
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error counting awareness articles", e);
+            return 0;
+        }
+    }
+
+    public int countArticlesOrThrow(String statusFilter, String categoryFilter, String search) throws SQLException {
         StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM awareness_articles a WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
         appendFilters(sql, params, statusFilter, categoryFilter, search);
@@ -76,13 +92,20 @@ public class ArticleDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) return rs.getInt(1);
             }
-        } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error counting awareness articles", e);
         }
         return 0;
     }
 
     public List<String> listCategories(String statusFilter) {
+        try {
+            return listCategoriesOrThrow(statusFilter);
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error listing article categories", e);
+            return new ArrayList<>();
+        }
+    }
+
+    public List<String> listCategoriesOrThrow(String statusFilter) throws SQLException {
         List<String> cats = new ArrayList<>();
         StringBuilder sql = new StringBuilder(
             "SELECT DISTINCT TRIM(category) AS cat FROM awareness_articles WHERE category IS NOT NULL AND TRIM(category) <> '' ");
@@ -102,8 +125,6 @@ public class ArticleDAO {
                     cats.add(rs.getString("cat"));
                 }
             }
-        } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error listing article categories", e);
         }
         return cats;
     }

@@ -24,6 +24,21 @@ public class DiscussionDAO {
             Long currentUserId,
             String currentRole,
             boolean assignedOnly) {
+        try {
+            return listDiscussionsScopedOrThrow(statusFilter, categoryFilter, search, currentUserId, currentRole, assignedOnly);
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error listing discussions", e);
+            return new ArrayList<>();
+        }
+    }
+
+    public List<Discussion> listDiscussionsScopedOrThrow(
+            String statusFilter,
+            String categoryFilter,
+            String search,
+            Long currentUserId,
+            String currentRole,
+            boolean assignedOnly) throws SQLException {
         List<Discussion> list = new ArrayList<>();
         boolean isAdmin = "ADMIN".equalsIgnoreCase(currentRole);
         boolean isCounselor = "COUNSELOR".equalsIgnoreCase(currentRole);
@@ -108,8 +123,6 @@ public class DiscussionDAO {
                     list.add(mapDiscussion(rs));
                 }
             }
-        } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error listing discussions", e);
         }
         return list;
     }

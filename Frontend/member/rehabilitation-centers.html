@@ -229,7 +229,7 @@
                 if (districtEl.value) qs.set('district', districtEl.value);
                 if (cityEl.value) qs.set('city', cityEl.value);
 
-                fetch('../api/rehab-centers/recommendations?' + qs.toString(), { credentials: 'include' })
+                fetch(window.getApiUrl('/api/rehab-centers/recommendations?' + qs.toString()), { credentials: 'include' })
                     .then(function (r) { return r.json(); })
                     .then(function (res) {
                         if (!res || !res.success || !res.data) {

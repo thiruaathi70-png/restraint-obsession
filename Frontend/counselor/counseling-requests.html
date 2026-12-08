@@ -491,12 +491,9 @@
         modal.show();
     }
 
-    function initCounselorRealtime() {
+    async function initCounselorRealtime() {
         try {
-            const loc = window.location;
-            const wsProto = loc.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsUrl = `${wsProto}//${loc.host}${window.getContextPath()}/ws/consultation`;
-            ws = new WebSocket(wsUrl);
+            ws = await window.createAuthenticatedWebSocket('/ws/consultation');
 
             ws.onopen = function () {
                 if (window.currentUser && window.currentUser.id) {

@@ -29,11 +29,16 @@ public class RehabCenterServlet extends BaseServlet {
         if (path == null) path = "";
 
         if ("/filters".equalsIgnoreCase(path)) {
-            Map<String, Object> filters = new LinkedHashMap<>();
-            filters.put("districts", rehabCenterDAO.listDistinctDistricts());
-            filters.put("cities", rehabCenterDAO.listDistinctCities());
-            filters.put("tnDistricts", LocationUtil.TAMIL_NADU_DISTRICTS);
-            sendSuccess(response, "Filter options retrieved", filters);
+            try {
+                Map<String, Object> filters = new LinkedHashMap<>();
+                filters.put("districts", rehabCenterDAO.listDistinctDistrictsOrThrow());
+                filters.put("cities", rehabCenterDAO.listDistinctCitiesOrThrow());
+                filters.put("tnDistricts", LocationUtil.TAMIL_NADU_DISTRICTS);
+                sendSuccess(response, "Filter options retrieved", filters);
+            } catch (java.sql.SQLException e) {
+                getServletContext().log("Database error loading rehab filters", e);
+                sendError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Unable to load filter options from database.");
+            }
             return;
         }
 
@@ -43,29 +48,34 @@ public class RehabCenterServlet extends BaseServlet {
         }
 
         if (path.isEmpty() || "/".equals(path)) {
-            String role = getSessionUserRole(request);
-            String search = request.getParameter("search");
-            String status = request.getParameter("status");
-            String district = request.getParameter("district");
-            String city = request.getParameter("city");
-            String category = request.getParameter("category");
+            try {
+                String role = getSessionUserRole(request);
+                String search = request.getParameter("search");
+                String status = request.getParameter("status");
+                String district = request.getParameter("district");
+                String city = request.getParameter("city");
+                String category = request.getParameter("category");
 
-            List<RehabilitationCenter> list;
-            if ("ADMIN".equalsIgnoreCase(role) && status != null) {
-                list = rehabCenterDAO.listAll(search, status);
-            } else if ("ADMIN".equalsIgnoreCase(role) && district == null && city == null && category == null) {
-                list = rehabCenterDAO.listAll(search, status);
-            } else {
-                list = rehabCenterDAO.listActiveFiltered(search, district, city, category);
-                Long userId = getSessionUserId(request);
-                if (userId != null && "MEMBER".equalsIgnoreCase(role)) {
-                    MemberProfile mp = memberProfileDAO.getByUserId(userId);
-                    if (mp != null) {
-                        enrichAndSortForMember(list, mp);
+                List<RehabilitationCenter> list;
+                if ("ADMIN".equalsIgnoreCase(role) && status != null) {
+                    list = rehabCenterDAO.listAllOrThrow(search, status);
+                } else if ("ADMIN".equalsIgnoreCase(role) && district == null && city == null && category == null) {
+                    list = rehabCenterDAO.listAllOrThrow(search, status);
+                } else {
+                    list = rehabCenterDAO.listActiveFilteredOrThrow(search, district, city, category);
+                    Long userId = getSessionUserId(request);
+                    if (userId != null && "MEMBER".equalsIgnoreCase(role)) {
+                        MemberProfile mp = memberProfileDAO.getByUserId(userId);
+                        if (mp != null) {
+                            enrichAndSortForMember(list, mp);
+                        }
                     }
                 }
+                sendSuccess(response, "Rehabilitation centers retrieved", list);
+            } catch (java.sql.SQLException e) {
+                getServletContext().log("Database error loading rehabilitation centers", e);
+                sendError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Unable to load rehabilitation centers from database.");
             }
-            sendSuccess(response, "Rehabilitation centers retrieved", list);
 
         } else {
             try {
