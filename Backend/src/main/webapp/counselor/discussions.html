@@ -1,0 +1,334 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Restraint Obsession Counselor Q&A Discussions - Real MySQL forum threads and counselor replies.">
+    <title>Q&amp;A Discussions | Counselor | Restraint Obsession</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <!-- Auth Guard Protection -->
+    <script src="../js/auth-guard.js"></script>
+</head>
+
+<body>
+
+    <div class="dashboard-wrapper">
+
+        <!-- ================= SIDEBAR ================= -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/Sunrise Wellness Leaf Emblem.png" class="sidebar-logo" alt="Logo">
+                <div>
+                    <div class="sidebar-brand-text">Restraint <span>Obsession</span></div>
+                    <span class="sidebar-role-badge badge-counselor">Doctor / Counselor</span>
+                </div>
+            </div>
+
+            <div class="sidebar-nav">
+                <div class="sidebar-heading">Clinical Overview</div>
+                <a href="dashboard.html" class="nav-item-custom">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+                <a href="profile.html" class="nav-item-custom">
+                    <i class="bi bi-person-bounding-box"></i> Profile &amp; Hours
+                </a>
+                <a href="members.html" class="nav-item-custom">
+                    <i class="bi bi-person-heart"></i> Assigned Members
+                </a>
+
+                <div class="sidebar-heading">Appointments</div>
+                <a href="counseling-requests.html" class="nav-item-custom">
+                    <i class="bi bi-inbox-fill"></i> Requests Queue
+                </a>
+                <a href="sessions.html" class="nav-item-custom">
+                    <i class="bi bi-calendar2-check-fill"></i> Counseling Sessions
+                </a>
+
+                <div class="sidebar-heading">Community &amp; Impact</div>
+                <a href="support-groups.html" class="nav-item-custom">
+                    <i class="bi bi-collection-fill"></i> Groups
+                </a>
+                <a href="discussions.html" class="nav-item-custom active">
+                    <i class="bi bi-chat-left-dots-fill"></i> Q&amp;A Discussions
+                </a>
+                <a href="reports.html" class="nav-item-custom">
+                    <i class="bi bi-bar-chart-line-fill"></i> Activity Reports
+                </a>
+
+                <div class="sidebar-heading">Communications</div>
+                <a href="notifications.html" class="nav-item-custom">
+                    <i class="bi bi-bell-fill"></i> Notifications
+                </a>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="d-flex align-items-center justify-content-between">
+                    <a href="../index.html" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-globe me-1"></i> Public</a>
+                    <a href="../login.html" class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-box-arrow-right"></i></a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <div class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="sidebar-toggle-btn"><i class="bi bi-list"></i></button>
+                    <div class="topbar-search">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="discussionSearchInput" placeholder="Search active community discussions...">
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="user-profile-menu">
+                        <div class="user-avatar" style="background:#e0e7ff; color:#3730a3; border-color:#c7d2fe;">CN</div>
+                        <span class="small fw-bold d-none d-sm-inline user-name">Counselor</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="dashboard-page-body">
+                <div class="dashboard-header">
+                    <div class="dashboard-title-area">
+                        <h2>Clinical Q&amp;A &amp; Discussions</h2>
+                        <ul class="breadcrumb-custom">
+                            <li><a href="dashboard.html">Counselor</a></li>
+                            <li><i class="bi bi-chevron-right small"></i></li>
+                            <li class="text-dark fw-semibold">Q&amp;A Queue</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-white rounded-3 border mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <select class="form-select form-select-sm w-auto" id="counselorStatusFilter">
+                            <option value="ALL">All Questions</option>
+                            <option value="OPEN">Unanswered (OPEN)</option>
+                            <option value="ANSWERED">Answered</option>
+                            <option value="CLOSED">Closed</option>
+                        </select>
+                        <div class="form-check form-switch ms-2 mb-0 small">
+                            <input class="form-check-input" type="checkbox" id="counselorAssignedOnlyCheck">
+                            <label class="form-check-label fw-semibold text-secondary" for="counselorAssignedOnlyCheck">Assigned Members Only</label>
+                        </div>
+                    </div>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2" id="counselorQaCountBadge">0 Questions</span>
+                </div>
+
+                <div class="row g-4" id="counselorDiscussionsContainer">
+                    <div class="col-12 text-center py-5 text-muted">
+                        <div class="spinner-border text-success mb-2" role="status"></div>
+                        <p class="small mb-0">Loading community discussions from MySQL...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Counselor Reply Modal -->
+    <div class="modal fade" id="counselorReplyModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="replyModalTitle"><i class="bi bi-chat-heart-fill me-2"></i>Discussion Thread</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="p-3 bg-light rounded-3 border mb-3">
+                        <strong class="d-block text-dark mb-1" id="threadAuthorLine">Author</strong>
+                        <h6 class="fw-bold text-dark" id="threadTopicTitle">Title</h6>
+                        <p class="small text-secondary mb-0" id="threadTopicContent"></p>
+                    </div>
+                    <h6 class="fw-bold small text-uppercase text-muted mb-2">Replies</h6>
+                    <div id="threadRepliesList" class="d-flex flex-column gap-2 mb-3"></div>
+                    <form id="counselorReplyForm">
+                        <input type="hidden" id="replyDiscussionId">
+                        <label class="form-label small fw-semibold">Add Clinical Guidance Reply</label>
+                        <textarea class="form-control mb-2" id="replyCommentText" rows="3" placeholder="Share helpful evidence-based guidance..." required></textarea>
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-success btn-sm rounded-pill px-4 fw-bold">
+                                <i class="bi bi-send me-1"></i> Post Reply
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/navigation.js"></script>
+    <script src="../js/interactions.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        let currentCounselorId = null;
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            try {
+                const me = await fetch(window.getApiUrl('/api/auth/me'), { credentials: 'include' }).then(r => r.json());
+                if (me && me.authenticated && me.user) currentCounselorId = Number(me.user.userId);
+            } catch (ignored) {}
+            loadDiscussions();
+            document.getElementById('discussionSearchInput').addEventListener('input', loadDiscussions);
+            document.getElementById('counselorStatusFilter').addEventListener('change', loadDiscussions);
+            document.getElementById('counselorAssignedOnlyCheck').addEventListener('change', loadDiscussions);
+            document.getElementById('counselorReplyForm').addEventListener('submit', submitCounselorReply);
+        });
+
+        async function loadDiscussions() {
+            const container = document.getElementById('counselorDiscussionsContainer');
+            const search = document.getElementById('discussionSearchInput').value.trim();
+            const status = document.getElementById('counselorStatusFilter').value;
+            const assignedOnly = document.getElementById('counselorAssignedOnlyCheck').checked;
+            try {
+                let url = window.getApiUrl(`/api/discussions?status=${encodeURIComponent(status)}`);
+                if (search) url += `&search=${encodeURIComponent(search)}`;
+                if (assignedOnly) url += `&assignedOnly=true`;
+                const res = await fetch(url, { credentials: 'include' });
+                const json = await res.json();
+                const list = (json.success && Array.isArray(json.data)) ? json.data : [];
+                document.getElementById('counselorQaCountBadge').textContent = `${list.length} Question${list.length === 1 ? '' : 's'}`;
+
+                if (list.length === 0) {
+                    container.innerHTML = '<div class="col-12 text-center py-5 text-muted">No Q&amp;A questions match your current filter.</div>';
+                    return;
+                }
+
+                container.innerHTML = list.map(d => {
+                    const dt = d.createdAt ? new Date(d.createdAt).toLocaleDateString() : '-';
+                    const st = (d.status || 'OPEN').toUpperCase();
+                    const stBadge = st === 'ANSWERED' ? 'bg-success-subtle text-success border-success-subtle'
+                                  : st === 'CLOSED' ? 'bg-secondary-subtle text-secondary border'
+                                  : 'bg-warning-subtle text-warning-emphasis border-warning-subtle';
+                    const isPrivate = 'PRIVATE' === (d.visibilityScope || 'PUBLIC').toUpperCase();
+                    return `
+                        <div class="col-12">
+                            <div class="dashboard-card">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <div>
+                                        <div class="d-flex flex-wrap gap-1 mb-1">
+                                            <span class="badge ${stBadge} border">${escapeHtml(st)}</span>
+                                            <span class="badge bg-light text-dark border">${escapeHtml(d.category || 'General Recovery')}</span>
+                                            ${isPrivate ? '<span class="badge bg-dark-subtle text-dark border"><i class="bi bi-lock-fill me-1"></i>Private Assigned Member</span>' : ''}
+                                        </div>
+                                        <h5 class="fw-bold text-dark mb-1">${escapeHtml(d.title)}</h5>
+                                        <small class="text-muted">Posted by <strong>${escapeHtml(d.authorName || 'Member')}</strong> &bull; ${escapeHtml(dt)}</small>
+                                    </div>
+                                    <span class="badge bg-light text-dark border">${d.repliesCount || 0} Replies</span>
+                                </div>
+                                <p class="text-secondary small mb-3">${escapeHtml(d.content || '')}</p>
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="openThread(${d.discussionId})">
+                                    <i class="bi bi-reply me-1"></i> ${st === 'OPEN' ? 'Answer Question' : 'View Thread'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                container.innerHTML = '<div class="col-12 text-center py-5 text-danger">Failed to load discussions from database.</div>';
+            }
+        }
+
+        async function openThread(discussionId) {
+            document.getElementById('replyDiscussionId').value = discussionId;
+            const res = await fetch(window.getApiUrl(`/api/discussions/${discussionId}`), { credentials: 'include' });
+            const json = await res.json();
+            if (!res.ok || !json.success || !json.data) {
+                if (window.showToast) window.showToast(json.error || 'Access denied to this question', 'danger');
+                return;
+            }
+
+            const d = json.data.discussion;
+            const comments = json.data.comments || [];
+            document.getElementById('threadAuthorLine').textContent = `${d.authorName || 'Member'} • ${d.category || 'General'} • ${d.createdAt ? new Date(d.createdAt).toLocaleString() : ''}`;
+            document.getElementById('threadTopicTitle').textContent = d.title || '';
+            document.getElementById('threadTopicContent').textContent = d.content || '';
+
+            const repliesDiv = document.getElementById('threadRepliesList');
+            if (comments.length === 0) {
+                repliesDiv.innerHTML = '<div class="text-muted small">No answers yet. Submit your clinical response below.</div>';
+            } else {
+                repliesDiv.innerHTML = comments.map(c => {
+                    const role = (c.authorRole || 'MEMBER').toUpperCase();
+                    const isMine = currentCounselorId && Number(c.userId) === currentCounselorId;
+                    const roleBadge = role === 'COUNSELOR'
+                        ? '<span class="badge bg-success-subtle text-success border border-success-subtle ms-1">Counselor</span>'
+                        : role === 'ADMIN'
+                        ? '<span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1">Admin</span>'
+                        : '<span class="badge bg-light text-secondary border ms-1">Member</span>';
+                    return `
+                    <div class="p-2 px-3 rounded border bg-white">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <div><strong>${escapeHtml(c.authorName || 'User')}</strong> ${roleBadge}</div>
+                            <div class="d-flex align-items-center gap-2">
+                                <small class="text-muted">${c.createdAt ? new Date(c.createdAt).toLocaleString() : ''}</small>
+                                ${isMine ? `<button type="button" class="btn btn-link btn-sm p-0 text-primary" onclick="editOwnComment(${d.discussionId}, ${c.commentId})">Edit</button>` : ''}
+                            </div>
+                        </div>
+                        <p class="small text-secondary mb-0" id="comment-text-${c.commentId}">${escapeHtml(c.commentText || '')}</p>
+                    </div>`;
+                }).join('');
+            }
+
+            const isClosed = ['CLOSED', 'HIDDEN'].includes((d.status || '').toUpperCase());
+            const replyForm = document.getElementById('counselorReplyForm');
+            if (replyForm) replyForm.style.display = isClosed ? 'none' : 'block';
+
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('counselorReplyModal')).show();
+        }
+
+        async function editOwnComment(discussionId, commentId) {
+            const el = document.getElementById(`comment-text-${commentId}`);
+            const current = el ? el.textContent : '';
+            const updated = prompt('Edit your response:', current);
+            if (!updated || !updated.trim()) return;
+            const res = await fetch(window.getApiUrl(`/api/discussions/${discussionId}/comments/${commentId}`), {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ commentText: updated.trim() })
+            });
+            const json = await res.json();
+            if (res.ok && json.success) {
+                if (window.showToast) window.showToast('Response updated.', 'success');
+                openThread(discussionId);
+            } else {
+                if (window.showToast) window.showToast(json.error || 'Could not update response', 'danger');
+            }
+        }
+
+        async function submitCounselorReply(e) {
+            e.preventDefault();
+            const id = document.getElementById('replyDiscussionId').value;
+            const text = document.getElementById('replyCommentText').value.trim();
+            if (!text) return;
+
+            const res = await fetch(window.getApiUrl(`/api/discussions/${id}/comments`), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ commentText: text })
+            });
+            const json = await res.json();
+            if (json.success) {
+                if (window.showToast) window.showToast('Reply posted to database', 'success');
+                document.getElementById('replyCommentText').value = '';
+                bootstrap.Modal.getInstance(document.getElementById('counselorReplyModal')).hide();
+                loadDiscussions();
+            } else {
+                if (window.showToast) window.showToast(json.message || 'Failed to post reply', 'danger');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Restraint Obsession Admin Portal - Support groups moderation, counselor assignment and community governance.">
+    <title>Groups Management | Admin | Restraint Obsession</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <!-- Auth Guard Protection -->
+    <script src="../js/auth-guard.js"></script>
+</head>
+
+<body>
+
+    <div class="dashboard-wrapper">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/Sunrise Wellness Leaf Emblem.png" class="sidebar-logo" alt="Logo">
+                <div>
+                    <div class="sidebar-brand-text">Restraint <span>Obsession</span></div>
+                    <span class="sidebar-role-badge badge-admin">Admin Portal</span>
+                </div>
+            </div>
+
+            <div class="sidebar-nav">
+                <div class="sidebar-heading">Core Management</div>
+                <a href="dashboard.html" class="nav-item-custom">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+                <a href="users.html" class="nav-item-custom">
+                    <i class="bi bi-people-fill"></i> Users
+                </a>
+                <a href="counselors.html" class="nav-item-custom">
+                    <i class="bi bi-person-badge-fill"></i> Counselors
+                </a>
+
+                <div class="sidebar-heading">Content &amp; Community</div>
+                <a href="awareness-content.html" class="nav-item-custom">
+                    <i class="bi bi-journal-richtext"></i> Awareness Content
+                </a>
+                <a href="support-groups.html" class="nav-item-custom active">
+                    <i class="bi bi-collection-fill"></i> Groups
+                </a>
+                <a href="discussions.html" class="nav-item-custom">
+                    <i class="bi bi-chat-left-dots-fill"></i> Discussions
+                </a>
+                <a href="rehabilitation-centers.html" class="nav-item-custom">
+                    <i class="bi bi-hospital-fill"></i> Rehab Centers
+                </a>
+
+                <div class="sidebar-heading">System &amp; Insights</div>
+                <a href="notifications.html" class="nav-item-custom">
+                    <i class="bi bi-bell-fill"></i> Notifications
+                </a>
+                <a href="reports.html" class="nav-item-custom">
+                    <i class="bi bi-bar-chart-line-fill"></i> Reports &amp; Analytics
+                </a>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="d-flex align-items-center justify-content-between">
+                    <a href="../index.html" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-globe me-1"></i> Public</a>
+                    <a href="../login.html" class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-box-arrow-right"></i></a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="sidebar-toggle-btn"><i class="bi bi-list"></i></button>
+                    <div class="topbar-search">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="adminSearchInput" placeholder="Search groups...">
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="user-profile-menu">
+                        <div class="user-avatar" style="background:#fee2e2; color:#b91c1c; border-color:#fca5a5;">AD</div>
+                        <span class="small fw-bold d-none d-sm-inline">Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="dashboard-page-body">
+                <div class="dashboard-header">
+                    <div class="dashboard-title-area">
+                        <h2>Support Group Moderation &amp; Management</h2>
+                        <ul class="breadcrumb-custom">
+                            <li><a href="dashboard.html">Admin</a></li>
+                            <li><i class="bi bi-chevron-right small"></i></li>
+                            <li class="text-dark fw-semibold">Peer Support Groups</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <button class="btn btn-success btn-sm rounded-pill px-3 shadow-sm" onclick="openCreateGroupModal()">
+                            <i class="bi bi-plus-circle me-1"></i> Create Group
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="p-3 bg-white rounded-3 border mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3 shadow-sm">
+                    <div class="d-flex align-items-center gap-2">
+                        <select class="form-select form-select-sm rounded-pill" id="statusFilter" style="max-width: 170px;">
+                            <option value="ALL">All Statuses</option>
+                            <option value="ACTIVE" selected>Active Groups</option>
+                            <option value="INACTIVE">Inactive Groups</option>
+                            <option value="ARCHIVED">Archived Groups</option>
+                        </select>
+                        <select class="form-select form-select-sm rounded-pill" id="categoryFilter" style="max-width: 200px;">
+                            <option value="ALL">All Categories</option>
+                            <option value="Alcohol Support">Alcohol Support</option>
+                            <option value="Substance Recovery">Substance Recovery</option>
+                            <option value="Digital Wellness">Digital Wellness</option>
+                            <option value="Behavioral Compulsions">Behavioral Habits</option>
+                            <option value="Family Caregivers">Family Caregivers</option>
+                            <option value="General Recovery">General Recovery</option>
+                        </select>
+                    </div>
+                    <div class="text-muted small">
+                        <span id="groupTotalCountText">Loading groups...</span>
+                    </div>
+                </div>
+
+                <!-- Groups Table Card -->
+                <div class="dashboard-card shadow-sm border-0">
+                    <div class="table-responsive">
+                        <table class="table table-custom align-middle" id="adminGroupsTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px;">S.No</th>
+                                    <th>Group Name &amp; Topic</th>
+                                    <th>Category</th>
+                                    <th>Assigned Counselor</th>
+                                    <th>Members</th>
+                                    <th>Visibility &amp; Rules</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminGroupsTableBody">
+                                <tr>
+                                    <td colspan="8" class="text-center p-5 text-muted">
+                                        <div class="spinner-border text-success" role="status"></div>
+                                        <div class="mt-2 small">Loading dynamic groups from MySQL...</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Create / Edit Group Modal -->
+    <div class="modal fade" id="groupModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="groupModalTitle"><i class="bi bi-collection-fill me-2"></i>Configure Support Group</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="groupForm" onsubmit="handleSaveGroup(event)">
+                    <input type="hidden" id="editGroupId" value="">
+                    <div class="modal-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label fw-semibold">Group Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="groupNameInput" placeholder="e.g. Recovery Support Group" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+                                <select class="form-select" id="groupCategoryInput" required>
+                                    <option value="" selected disabled>Select Category</option>
+                                    <option value="General Recovery">General Recovery</option>
+                                    <option value="Alcohol Support">Alcohol Support</option>
+                                    <option value="Substance Recovery">Substance Recovery</option>
+                                    <option value="Digital Wellness">Digital Wellness</option>
+                                    <option value="Behavioral Compulsions">Behavioral Habits</option>
+                                    <option value="Family Caregivers">Family Caregivers</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Description &amp; Purpose <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="groupDescInput" rows="3" placeholder="Define the group focus, mutual support goals, and community ground rules..." required></textarea>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Assigned Counselor Moderator</label>
+                                <select class="form-select" id="groupCounselorSelect">
+                                    <option value="">-- No Counselor Assigned --</option>
+                                </select>
+                                <div class="form-text small">Counselor receives instant notification of assignment and moderation tools.</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Group Image URL / Preset</label>
+                                <input type="text" class="form-control" id="groupImageInput" placeholder="../assets/resources-wellness.png">
+                                <div class="form-text small">Leave blank to use default leaf emblem icon.</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Visibility <span class="text-danger">*</span></label>
+                                <select class="form-select" id="groupVisibilitySelect" required>
+                                    <option value="" selected disabled>Select Visibility</option>
+                                    <option value="PUBLIC">PUBLIC (Visible to all members)</option>
+                                    <option value="PRIVATE">PRIVATE (Invited members only)</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Admission Rule <span class="text-danger">*</span></label>
+                                <select class="form-select" id="groupApprovalSelect" required>
+                                    <option value="" selected disabled>Select Admission Rule</option>
+                                    <option value="false">Open Direct Join</option>
+                                    <option value="true">Approval Required</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Group Status <span class="text-danger">*</span></label>
+                                <select class="form-select" id="groupStatusSelect" required>
+                                    <option value="" selected disabled>Select Status</option>
+                                    <option value="ACTIVE">ACTIVE</option>
+                                    <option value="INACTIVE">INACTIVE</option>
+                                    <option value="ARCHIVED">ARCHIVED</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-sm rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success btn-sm rounded-pill px-4 fw-semibold" id="saveGroupBtn">
+                            Save Group
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Group Members Management Modal -->
+    <div class="modal fade" id="adminMembersModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="adminMembersModalTitle"><i class="bi bi-people-fill me-2"></i>Group Members Roster</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>User Name</th>
+                                    <th>Email</th>
+                                    <th>Group Role</th>
+                                    <th>Joined At</th>
+                                    <th class="text-end">Manage</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminMembersTableBody">
+                                <tr><td colspan="5" class="text-center text-muted">Loading roster...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Join Requests Modal -->
+    <div class="modal fade" id="adminRequestsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="adminRequestsModalTitle"><i class="bi bi-person-check-fill me-2"></i>Membership Join Requests</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Applicant</th>
+                                    <th>Email</th>
+                                    <th>Requested Date</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminRequestsTableBody">
+                                <tr><td colspan="5" class="text-center text-muted">Loading requests...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/navigation.js"></script>
+    <script src="../js/interactions.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/main.js"></script>
+
+    <script>
+    let adminGroups = [];
+    let counselorList = [];
+
+    document.addEventListener('DOMContentLoaded', function () {
+        loadCounselors();
+        loadAdminGroups();
+
+        document.getElementById('adminSearchInput').addEventListener('input', () => renderAdminGroups());
+        document.getElementById('statusFilter').addEventListener('change', () => loadAdminGroups());
+        document.getElementById('categoryFilter').addEventListener('change', () => renderAdminGroups());
+    });
+
+    function loadCounselors() {
+        fetch(window.getApiUrl('/api/groups/counselors'))
+            .then(res => res.json())
+            .then(result => {
+                if (result.success && Array.isArray(result.data)) {
+                    counselorList = result.data;
+                    const select = document.getElementById('groupCounselorSelect');
+                    select.innerHTML = '<option value="">-- No Counselor Assigned --</option>' +
+                        counselorList.map(c => `
+                            <option value="${c.userId}">${escapeHtml(c.fullName)} (${escapeHtml(c.specialization || 'Counselor')})</option>
+                        `).join('');
+                }
+            })
+            .catch(() => {});
+    }
+
+    function loadAdminGroups() {
+        const status = document.getElementById('statusFilter').value;
+        fetch(window.getApiUrl(`/api/groups?status=${status}`))
+            .then(res => res.json())
+            .then(result => {
+                if (result.success && Array.isArray(result.data)) {
+                    adminGroups = result.data;
+                    renderAdminGroups();
+                } else {
+                    document.getElementById('adminGroupsTableBody').innerHTML =
+                        '<tr><td colspan="8" class="text-center p-4 text-muted">No groups have been created yet.</td></tr>';
+                }
+            })
+            .catch(() => {
+                document.getElementById('adminGroupsTableBody').innerHTML =
+                    '<tr><td colspan="8" class="text-center p-4 text-danger">Failed to load groups from database.</td></tr>';
+            });
+    }
+
+    function renderAdminGroups() {
+        const tbody = document.getElementById('adminGroupsTableBody');
+        const query = (document.getElementById('adminSearchInput').value || '').toLowerCase().trim();
+        const selectedCat = document.getElementById('categoryFilter').value;
+
+        let filtered = adminGroups;
+        if (selectedCat && selectedCat !== 'ALL') {
+            filtered = filtered.filter(g => (g.category || '').toLowerCase() === selectedCat.toLowerCase());
+        }
+        if (query) {
+            filtered = filtered.filter(g =>
+                (g.groupName && g.groupName.toLowerCase().includes(query)) ||
+                (g.groupDescription && g.groupDescription.toLowerCase().includes(query)) ||
+                (g.counselorName && g.counselorName.toLowerCase().includes(query)) ||
+                (g.category && g.category.toLowerCase().includes(query))
+            );
+        }
+
+        document.getElementById('groupTotalCountText').textContent = `Total: ${filtered.length} group${filtered.length === 1 ? '' : 's'}`;
+
+        if (filtered.length === 0) {
+            const msg = adminGroups.length === 0 ? 'No groups have been created yet.' : 'No matching groups found.';
+            tbody.innerHTML = `<tr><td colspan="8" class="text-center p-5 text-muted">${msg}</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map((g, index) => {
+            const statusClass = (g.groupStatus === 'ACTIVE') ? 'status-active' : (g.groupStatus === 'ARCHIVED') ? 'bg-secondary text-white' : 'status-inactive';
+            const imgUrl = g.groupImage || '../assets/resources-wellness.png';
+
+            return `
+                <tr>
+                    <td class="text-secondary fw-semibold">${index + 1}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="${escapeHtml(imgUrl)}" alt="Avatar" class="rounded-circle border" style="width: 44px; height: 44px; object-fit: cover;" onerror="this.src='../assets/resources-wellness.png'">
+                            <div>
+                                <strong class="d-block text-dark">${escapeHtml(g.groupName)}</strong>
+                                <small class="text-muted text-truncate d-inline-block" style="max-width: 250px;">
+                                    ${escapeHtml(g.groupDescription || 'No description')}
+                                </small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">${escapeHtml(g.category || 'General')}</span></td>
+                    <td>
+                        ${g.counselorName ? `
+                            <div class="d-flex align-items-center gap-1">
+                                <i class="bi bi-person-badge text-primary"></i>
+                                <span class="fw-semibold text-dark">${escapeHtml(g.counselorName)}</span>
+                            </div>
+                        ` : '<span class="text-muted fst-italic">None Assigned</span>'}
+                    </td>
+                    <td><strong>${g.totalMembers || 0}</strong> enrolled</td>
+                    <td>
+                        <small class="d-block text-secondary">${g.visibility || 'PUBLIC'}</small>
+                        <small class="badge ${g.joinApprovalRequired ? 'bg-warning-subtle text-warning-emphasis' : 'bg-light text-secondary'} border rounded-pill">
+                            ${g.joinApprovalRequired ? 'Approval Req.' : 'Open Join'}
+                        </small>
+                    </td>
+                    <td><span class="status-badge ${statusClass}">${escapeHtml(g.groupStatus || 'ACTIVE')}</span></td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a href="../group-chat.html?groupId=${g.groupId}" class="btn btn-sm btn-success rounded-pill px-2" title="Open Group Chat">
+                                <i class="bi bi-chat-heart-fill"></i>
+                            </a>
+                            <button class="btn btn-sm btn-outline-secondary rounded-pill px-2" title="Manage Members" onclick="openMembersModal(${g.groupId}, '${escapeHtml(g.groupName)}')">
+                                <i class="bi bi-people"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-primary rounded-pill px-2" title="Join Requests" onclick="openRequestsModal(${g.groupId}, '${escapeHtml(g.groupName)}')">
+                                <i class="bi bi-inbox"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary rounded-pill px-2" title="Edit Group" onclick="openEditGroupModal(${g.groupId})">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger rounded-pill px-2" title="Archive / Delete" onclick="archiveGroup(${g.groupId}, '${escapeHtml(g.groupName)}')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function openCreateGroupModal() {
+        document.getElementById('groupModalTitle').innerHTML = '<i class="bi bi-collection-fill me-2"></i>Create New Support Group';
+        document.getElementById('editGroupId').value = '';
+        document.getElementById('groupForm').reset();
+        document.getElementById('groupCategoryInput').value = '';
+        document.getElementById('groupVisibilitySelect').value = '';
+        document.getElementById('groupApprovalSelect').value = '';
+        document.getElementById('groupStatusSelect').value = '';
+        document.getElementById('saveGroupBtn').textContent = 'Create Group';
+        new bootstrap.Modal(document.getElementById('groupModal')).show();
+    }
+
+    function openEditGroupModal(groupId) {
+        const g = adminGroups.find(x => x.groupId === groupId);
+        if (!g) return;
+
+        document.getElementById('groupModalTitle').innerHTML = '<i class="bi bi-pencil-square me-2"></i>Edit Support Group';
+        document.getElementById('editGroupId').value = g.groupId;
+        document.getElementById('groupNameInput').value = g.groupName || '';
+        const catEl = document.getElementById('groupCategoryInput');
+        if (g.category && !Array.from(catEl.options).some(o => o.value === g.category)) {
+            const opt = document.createElement('option');
+            opt.value = g.category;
+            opt.textContent = g.category;
+            catEl.appendChild(opt);
+        }
+        catEl.value = g.category || '';
+        document.getElementById('groupDescInput').value = g.groupDescription || '';
+        document.getElementById('groupCounselorSelect').value = g.assignedCounselorId || '';
+        document.getElementById('groupImageInput').value = g.groupImage || '';
+        document.getElementById('groupVisibilitySelect').value = g.visibility || '';
+        document.getElementById('groupApprovalSelect').value = (g.joinApprovalRequired === true || g.joinApprovalRequired === false) ? (g.joinApprovalRequired ? 'true' : 'false') : '';
+        document.getElementById('groupStatusSelect').value = g.groupStatus || '';
+        document.getElementById('saveGroupBtn').textContent = 'Save Changes';
+
+        new bootstrap.Modal(document.getElementById('groupModal')).show();
+    }
+
+    function handleSaveGroup(e) {
+        e.preventDefault();
+        const editId = document.getElementById('editGroupId').value;
+        const category = document.getElementById('groupCategoryInput').value;
+        const visibility = document.getElementById('groupVisibilitySelect').value;
+        const approvalVal = document.getElementById('groupApprovalSelect').value;
+        const groupStatus = document.getElementById('groupStatusSelect').value;
+        if (!category || !visibility || !approvalVal || !groupStatus) {
+            alert('Please select category, visibility, admission rule, and status.');
+            return;
+        }
+        const payload = {
+            groupName: document.getElementById('groupNameInput').value.trim(),
+            category: category,
+            groupDescription: document.getElementById('groupDescInput').value.trim(),
+            assignedCounselorId: document.getElementById('groupCounselorSelect').value || null,
+            groupImage: document.getElementById('groupImageInput').value.trim() || null,
+            visibility: visibility,
+            joinApprovalRequired: approvalVal === 'true',
+            groupStatus: groupStatus
+        };
+
+        const isEdit = editId && editId !== '';
+        const url = isEdit ? window.getApiUrl(`/api/groups/${editId}`) : window.getApiUrl('/api/groups');
+        const method = isEdit ? 'PUT' : 'POST';
+
+        fetch(url, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                if (window.showToast) window.showToast(isEdit ? 'Group updated successfully!' : 'Group created successfully!', 'success');
+                bootstrap.Modal.getInstance(document.getElementById('groupModal'))?.hide();
+                loadAdminGroups();
+            } else {
+                alert(data.message || 'Error saving group');
+            }
+        })
+        .catch(() => alert('Network error saving group'));
+    }
+
+    function archiveGroup(groupId, groupName) {
+        if (!confirm(`Do you want to archive "${groupName}"? This will safely mark the group as archived.`)) return;
+        fetch(window.getApiUrl(`/api/groups/${groupId}`), { method: 'DELETE' })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    if (window.showToast) window.showToast(data.message || 'Group archived', 'info');
+                    loadAdminGroups();
+                } else {
+                    alert(data.message || 'Could not archive group');
+                }
+            });
+    }
+
+    function openMembersModal(groupId, groupName) {
+        document.getElementById('adminMembersModalTitle').innerHTML = `<i class="bi bi-people-fill me-2"></i>Members: ${groupName}`;
+        const tbody = document.getElementById('adminMembersTableBody');
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Loading members...</td></tr>';
+        new bootstrap.Modal(document.getElementById('adminMembersModal')).show();
+
+        fetch(window.getApiUrl(`/api/groups/${groupId}/members`))
+            .then(res => res.json())
+            .then(result => {
+                if (result.success && Array.isArray(result.data)) {
+                    if (result.data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No members enrolled.</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = result.data.map(m => {
+                        const dateStr = m.joinedAt ? new Date(m.joinedAt).toLocaleDateString() : '';
+                        const isSelfAdmin = m.memberRole === 'ADMIN';
+                        return `
+                            <tr>
+                                <td class="fw-bold text-dark">${escapeHtml(m.fullName || 'User')}</td>
+                                <td><small class="text-muted">${escapeHtml(m.email || '')}</small></td>
+                                <td><span class="badge ${m.memberRole === 'ADMIN' ? 'bg-danger' : m.memberRole === 'COUNSELOR' ? 'bg-success' : 'bg-secondary'} rounded-pill">${m.memberRole}</span></td>
+                                <td><small class="text-muted">${dateStr}</small></td>
+                                <td class="text-end">
+                                    ${!isSelfAdmin ? `
+                                        <button class="btn btn-sm btn-outline-danger rounded-pill px-2" onclick="adminRemoveMember(${groupId}, ${m.userId}, '${escapeHtml(m.fullName)}')">
+                                            Remove
+                                        </button>
+                                    ` : '<span class="text-muted small">Owner</span>'}
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            });
+    }
+
+    function adminRemoveMember(groupId, userId, name) {
+        if (!confirm(`Remove ${name} from this group?`)) return;
+        fetch(window.getApiUrl(`/api/groups/${groupId}/members/${userId}/remove`), { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    if (window.showToast) window.showToast('Member removed', 'success');
+                    openMembersModal(groupId, 'Group');
+                    loadAdminGroups();
+                } else {
+                    alert(data.message || 'Error removing member');
+                }
+            });
+    }
+
+    function openRequestsModal(groupId, groupName) {
+        document.getElementById('adminRequestsModalTitle').innerHTML = `<i class="bi bi-person-check-fill me-2"></i>Join Requests: ${groupName}`;
+        const tbody = document.getElementById('adminRequestsTableBody');
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Loading requests...</td></tr>';
+        new bootstrap.Modal(document.getElementById('adminRequestsModal')).show();
+
+        fetch(window.getApiUrl(`/api/groups/${groupId}/requests`))
+            .then(res => res.json())
+            .then(result => {
+                if (result.success && Array.isArray(result.data)) {
+                    if (result.data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No join requests for this group.</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = result.data.map(r => {
+                        const dateStr = r.requestedAt ? new Date(r.requestedAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : '';
+                        const isPending = r.requestStatus === 'PENDING';
+                        return `
+                            <tr>
+                                <td class="fw-bold text-dark">${escapeHtml(r.userName || 'Member')}</td>
+                                <td><small class="text-muted">${escapeHtml(r.userEmail || '')}</small></td>
+                                <td><small class="text-muted">${dateStr}</small></td>
+                                <td><span class="badge ${isPending ? 'bg-warning text-dark' : r.requestStatus === 'APPROVED' ? 'bg-success' : 'bg-danger'} rounded-pill">${r.requestStatus}</span></td>
+                                <td class="text-end">
+                                    ${isPending ? `
+                                        <button class="btn btn-sm btn-success rounded-pill px-2 me-1" onclick="adminReviewRequest(${r.requestId}, 'APPROVED', ${groupId})">Approve</button>
+                                        <button class="btn btn-sm btn-outline-danger rounded-pill px-2" onclick="adminReviewRequest(${r.requestId}, 'REJECTED', ${groupId})">Reject</button>
+                                    ` : '<span class="text-muted small">Completed</span>'}
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            });
+    }
+
+    function adminReviewRequest(reqId, status, groupId) {
+        fetch(window.getApiUrl(`/api/groups/requests/${reqId}/review`), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: status })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                if (window.showToast) window.showToast(`Request ${status.toLowerCase()} successfully`, 'success');
+                openRequestsModal(groupId, 'Group');
+                loadAdminGroups();
+            } else {
+                alert(data.message || 'Error updating request');
+            }
+        });
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/[&<>"']/g, function (m) {
+            return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+        });
+    }
+    </script>
+</body>
+</html>

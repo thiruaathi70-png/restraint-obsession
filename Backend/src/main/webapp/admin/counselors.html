@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Restraint Obsession Admin Portal - Counselor verification and credential reviews.">
+    <title>Counselor Oversight | Admin | Restraint Obsession</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <!-- Auth Guard Protection -->
+    <script src="../js/auth-guard.js"></script>
+</head>
+
+<body>
+
+    <div class="dashboard-wrapper">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/Sunrise Wellness Leaf Emblem.png" class="sidebar-logo" alt="Logo">
+                <div>
+                    <div class="sidebar-brand-text">Restraint <span>Obsession</span></div>
+                    <span class="sidebar-role-badge badge-admin">Admin Portal</span>
+                </div>
+            </div>
+
+            <div class="sidebar-nav">
+                <div class="sidebar-heading">Core Management</div>
+                <a href="dashboard.html" class="nav-item-custom">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+                <a href="users.html" class="nav-item-custom">
+                    <i class="bi bi-people-fill"></i> Members
+                </a>
+                <a href="counselors.html" class="nav-item-custom active">
+                    <i class="bi bi-person-badge-fill"></i> Counselors
+                </a>
+
+                <div class="sidebar-heading">Content & Community</div>
+                <a href="awareness-content.html" class="nav-item-custom">
+                    <i class="bi bi-journal-richtext"></i> Awareness Content
+                </a>
+                <a href="support-groups.html" class="nav-item-custom">
+                    <i class="bi bi-collection-fill"></i> Support Groups
+                </a>
+                <a href="discussions.html" class="nav-item-custom">
+                    <i class="bi bi-chat-left-dots-fill"></i> Discussions
+                </a>
+                <a href="rehabilitation-centers.html" class="nav-item-custom">
+                    <i class="bi bi-hospital-fill"></i> Rehab Centers
+                </a>
+
+                <div class="sidebar-heading">System & Insights</div>
+                <a href="notifications.html" class="nav-item-custom">
+                    <i class="bi bi-bell-fill"></i> Notifications
+                </a>
+                <a href="reports.html" class="nav-item-custom">
+                    <i class="bi bi-bar-chart-line-fill"></i> Reports & Analytics
+                </a>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="d-flex align-items-center justify-content-between">
+                    <a href="../index.html" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-globe me-1"></i> Public</a>
+                    <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="handleLogout()"><i class="bi bi-box-arrow-right"></i></button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="sidebar-toggle-btn"><i class="bi bi-list"></i></button>
+                    <div class="topbar-search">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="counselorSearchInput" placeholder="Search counselors by name or license...">
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="user-profile-menu">
+                        <div class="user-avatar" style="background:#fee2e2; color:#b91c1c; border-color:#fca5a5;">AD</div>
+                        <span class="small fw-bold d-none d-sm-inline">Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="dashboard-page-body">
+                <div class="dashboard-header">
+                    <div class="dashboard-title-area">
+                        <h2>Counselor Verification & Oversight</h2>
+                        <ul class="breadcrumb-custom">
+                            <li><a href="dashboard.html">Admin</a></li>
+                            <li><i class="bi bi-chevron-right small"></i></li>
+                            <li class="text-dark fw-semibold">Counselors</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <button class="btn btn-outline-success btn-sm rounded-pill px-3" onclick="exportTableToCSV('counselorsTable', 'counselors_list.csv')">
+                            <i class="bi bi-download me-1"></i> Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Verification Advisory Notice -->
+                <div class="demo-banner">
+                    <i class="bi bi-shield-check fs-5 text-success"></i>
+                    <div>
+                        <strong>Counselor Verification Queue:</strong> Review submitted credentials and registration numbers prior to authorizing counselor tele-consultation access. Counselors cannot access protected tools until administrator approval.
+                    </div>
+                </div>
+
+                <div id="counselorAlert" class="alert d-none small mb-4"></div>
+
+                <!-- Filters -->
+                <div class="p-3 bg-white rounded-3 border mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <span class="small text-secondary fw-bold">Verification Status:</span>
+                        <select class="form-select form-select-sm w-auto" id="counselorStatusFilter">
+                            <option value="all">All Statuses</option>
+                            <option value="PENDING">Pending Review</option>
+                            <option value="APPROVED">Approved</option>
+                            <option value="REJECTED">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="text-muted small">
+                        <span id="counselorCountBadge" class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2">0 Counselors</span>
+                    </div>
+                </div>
+
+                <!-- Counselors Table -->
+                <div class="dashboard-card">
+                    <div class="table-responsive">
+                        <table class="table table-custom align-middle" id="counselorsTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px;">S.No</th>
+                                    <th>Counselor</th>
+                                    <th>Specialization / Qualification</th>
+                                    <th>Registration / License No.</th>
+                                    <th>Status &amp; Email Delivery</th>
+                                    <th>Applied On</th>
+                                    <th class="text-end">Verification Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="counselorsTableBody">
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">
+                                        <div class="spinner-border spinner-border-sm text-success me-2" role="status"></div>
+                                        Loading counselors from database...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Counselor Dossier Modal -->
+    <div class="modal fade" id="counselorDocModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="bi bi-award me-2"></i>Professional Clinical Credentials</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="text-center mb-3">
+                        <div class="user-avatar mx-auto mb-2" id="docAvatar" style="width:60px; height:60px; font-size:22px; background:#e0e7ff; color:#3730a3;">CR</div>
+                        <h5 class="fw-bold text-dark mb-0" id="docFullName">Counselor Name</h5>
+                        <small class="text-muted" id="docEmail">counselor@example.com</small>
+                    </div>
+
+                    <ul class="list-group list-group-flush small mb-3">
+                        <li class="list-group-item d-flex justify-content-between"><span>Contact Phone:</span> <strong id="docPhone">-</strong></li>
+                        <li class="list-group-item d-flex justify-content-between"><span>Professional Registration:</span> <strong id="docRegNo">-</strong></li>
+                        <li class="list-group-item d-flex justify-content-between"><span>Primary Qualification:</span> <strong id="docQualification">-</strong></li>
+                        <li class="list-group-item d-flex justify-content-between"><span>Clinical Specialization:</span> <strong id="docSpecialization">-</strong></li>
+                        <li class="list-group-item d-flex justify-content-between"><span>Experience (Years):</span> <strong id="docExperience">-</strong></li>
+                        <li class="list-group-item d-flex justify-content-between"><span>Submitted On:</span> <span id="docCreatedAt">-</span></li>
+                        <li class="list-group-item d-flex justify-content-between"><span>Verification State:</span> <span id="docStatusBadge" class="status-badge status-pending">Pending</span></li>
+                        <li class="list-group-item d-flex justify-content-between"><span>Email Delivery:</span> <span id="docEmailStatus" class="badge bg-light text-dark border">NOT_SENT</span></li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Uploaded Document:</span> 
+                            <span id="docDownloadArea"><span class="text-muted small">Checking...</span></span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between"><span>Reviewed By Admin:</span> <span id="docReviewer">-</span></li>
+                        <li class="list-group-item">
+                            <span class="d-block text-muted mb-1">Professional Bio:</span>
+                            <div class="p-2 bg-light rounded text-dark" id="docBio">No bio recorded.</div>
+                        </li>
+                        <li class="list-group-item" id="docReviewNotesRow">
+                            <span class="d-block text-muted mb-1">Review Notes / Rejection Reason:</span>
+                            <div class="p-2 bg-light rounded text-dark" id="docReviewNotes">-</div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" onclick="resetCurrentViewedCounselor()">
+                        <i class="bi bi-key-fill me-1"></i> Reset Password
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Reset Counselor Password Confirmation & Result Modal -->
+    <div class="modal fade" id="counselorResetPasswordModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title"><i class="bi bi-shield-lock me-2 text-warning"></i>Reset Counselor Password</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="counselorResetConfirmSection">
+                        <p class="small text-secondary mb-3">
+                            Are you sure you want to generate a new temporary password for <strong id="counselorResetTargetName" class="text-dark"></strong>?
+                        </p>
+                        <div class="alert alert-warning small mb-3">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                            The counselor will be forced to change this temporary password upon next login before accessing tele-consultation tools.
+                        </div>
+                        <div class="text-end">
+                            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-primary btn-sm rounded-pill px-4 fw-bold" id="btnConfirmCounselorReset" onclick="executeCounselorPasswordReset()">Confirm Reset</button>
+                        </div>
+                    </div>
+                    <div id="counselorResetResultSection" class="d-none">
+                        <div class="alert alert-success small mb-3">
+                            <i class="bi bi-check-circle-fill me-1"></i> Password reset successfully!
+                        </div>
+                        <p class="small text-secondary mb-2">A cryptographically secure temporary password has been generated (shown once):</p>
+                        <div class="p-3 bg-light border rounded d-flex align-items-center justify-content-center gap-2 mb-3">
+                            <span class="fs-5 fw-bold font-monospace text-primary" id="counselorResetTempPasswordDisplay">••••••••••••</span>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="btnToggleCounselorTempPwd" onclick="toggleCounselorTempPwdVisibility()" title="Show / Hide Temporary Password" aria-label="Toggle password visibility">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="btnCopyCounselorTempPwd" onclick="copyCounselorTempPwd()" title="Copy Temporary Password" aria-label="Copy temporary password">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                        </div>
+                        <p class="small text-muted mb-3" id="counselorResetEmailStatusNotice">
+                            An email notification has been dispatched with login credentials.
+                        </p>
+                        <div class="text-end">
+                            <button type="button" class="btn btn-dark btn-sm rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Decision Modal -->
+    <div class="modal fade" id="reviewDecisionModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title"><i class="bi bi-check2-circle text-success me-2"></i>Application Review Decision</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="reviewDecisionForm">
+                    <input type="hidden" id="reviewCounselorId">
+                    <div class="modal-body p-4">
+                        <p class="small text-secondary mb-3">Record your official administrative review decision for <strong id="reviewCounselorName"></strong>.</p>
+                        
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Review Decision <span class="text-danger">*</span></label>
+                            <select class="form-select" id="reviewDecisionSelect" required>
+                                <option value="" selected disabled>Select Decision</option>
+                                <option value="APPROVED">Accept Application (Activate Account &amp; Email Credentials)</option>
+                                <option value="REJECTED">Reject Application (Keep Inactive &amp; Email Decision)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" id="reviewNotesLabel">Rejection Reason / Review Notes <span class="text-muted fw-normal">(Optional)</span></label>
+                            <textarea class="form-control" id="reviewNotes" rows="3" placeholder="Optional: enter a rejection reason to include in the decision email (leave blank to omit from rejection email)..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success btn-sm rounded-pill px-4 fw-bold">Submit Decision</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/navigation.js"></script>
+    <script src="../js/interactions.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        let cachedCounselors = [];
+        let currentResetCounselor = null;
+        let currentViewedCounselor = null;
+
+        function showCounselorAlert(msg, type = 'success') {
+            const b = document.getElementById('counselorAlert');
+            b.className = `alert alert-${type} small mb-4`;
+            b.innerHTML = msg;
+            b.classList.remove('d-none');
+            setTimeout(() => b.classList.add('d-none'), 8000);
+        }
+
+        async function loadCounselors() {
+            const search = document.getElementById('counselorSearchInput').value.trim();
+            const status = document.getElementById('counselorStatusFilter').value;
+            const tbody = document.getElementById('counselorsTableBody');
+
+            try {
+                let url = window.getApiUrl(`/api/admin/counselors?status=${encodeURIComponent(status)}`);
+                if (search) url += `&search=${encodeURIComponent(search)}`;
+
+                const res = await fetch(url);
+                const json = await res.json();
+                if (!res.ok || !json.success) throw new Error(json.error || 'Failed to load counselors');
+
+                cachedCounselors = json.data || [];
+                document.getElementById('counselorCountBadge').textContent = `${cachedCounselors.length} Counselors`;
+
+                if (cachedCounselors.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No counselor records match current search/filter.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = cachedCounselors.map((c, index) => {
+                    const initials = (c.fullName || 'CR').split(' ').map(s => s[0]).join('').substring(0, 2).toUpperCase();
+                    const createdDate = c.createdAt ? new Date(c.createdAt).toLocaleString() : '-';
+                    const approvalStatus = (c.verificationStatus || c.counselorApprovalStatus || 'PENDING').toUpperCase();
+                    const statusClass = approvalStatus === 'APPROVED' ? 'status-approved' : approvalStatus === 'REJECTED' ? 'status-rejected' : 'status-pending';
+                    const regNo = c.professionalRegistrationNumber || c.registrationNumber || 'Pending Submission';
+                    const emailStatus = (c.emailDeliveryStatus || 'NOT_SENT').toUpperCase();
+                    let emailBadge = '';
+                    if (approvalStatus !== 'PENDING') {
+                        const badgeCls = emailStatus === 'SENT' ? 'bg-info-subtle text-info-emphasis border-info-subtle'
+                                : emailStatus === 'MOCK_SENT' ? 'bg-secondary-subtle text-secondary-emphasis border-secondary-subtle'
+                                : emailStatus === 'FAILED' ? 'bg-danger-subtle text-danger-emphasis border-danger-subtle'
+                                : 'bg-light text-muted';
+                        emailBadge = `<div class="mt-1"><span class="badge border ${badgeCls}" title="${escapeHtml(c.emailLastError || '')}">Email: ${escapeHtml(emailStatus)}</span></div>`;
+                    }
+
+                    const docLinkHtml = c.documentPath
+                            ? `<div><a href="${window.getApiUrl('/api/admin/documents?userId=' + c.userId)}" target="_blank" class="badge bg-primary-subtle text-primary text-decoration-none mt-1"><i class="bi bi-file-earmark-arrow-down me-1"></i>Uploaded Document</a></div>`
+                            : '';
+
+                    let actionHtml = `
+                        <button class="btn btn-sm btn-outline-secondary rounded-pill px-2 me-1" onclick="viewCounselorDossier(${c.userId})">
+                            <i class="bi bi-file-earmark-medical"></i> Dossier
+                        </button>`;
+
+                    if (approvalStatus === 'PENDING') {
+                        actionHtml += `
+                            <button class="btn btn-sm btn-success rounded-pill px-3 me-1" onclick="openReviewModal(${c.userId}, '${escapeHtml(c.fullName)}', 'APPROVED')">
+                                <i class="bi bi-check2-circle"></i> Accept
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="openReviewModal(${c.userId}, '${escapeHtml(c.fullName)}', 'REJECTED')">
+                                <i class="bi bi-x-circle"></i> Reject
+                            </button>`;
+                    } else {
+                        const retryBtnCls = emailStatus === 'FAILED' ? 'btn-danger' : 'btn-outline-primary';
+                        actionHtml += `
+                            <button class="btn btn-sm ${retryBtnCls} rounded-pill px-2 me-1" title="Retry Decision Email" onclick="retryCounselorEmail(${c.userId}, this)">
+                                <i class="bi bi-envelope-arrow-up"></i> Retry Email
+                            </button>`;
+                        if (approvalStatus === 'APPROVED') {
+                            const acctStatus = (c.accountStatus || 'ACTIVE').toUpperCase();
+                            const isAcctActive = acctStatus === 'ACTIVE';
+                            actionHtml += `
+                                <button class="btn btn-sm ${isAcctActive ? 'btn-outline-danger' : 'btn-outline-success'} rounded-pill px-2 me-1" title="${isAcctActive ? 'Deactivate Counselor & Reassign Members' : 'Activate Counselor'}" onclick="toggleCounselorAccountStatus(${c.userId}, '${acctStatus}', '${escapeHtml(c.fullName)}')">
+                                    <i class="bi bi-power"></i> ${isAcctActive ? 'Deactivate' : 'Activate'}
+                                </button>
+                                <button class="btn btn-sm btn-outline-dark rounded-pill px-2" title="Reset Password" onclick="promptCounselorResetPassword(${c.userId}, '${escapeHtml(c.fullName)}')">
+                                    <i class="bi bi-key-fill"></i>
+                                </button>`;
+                        }
+                    }
+
+                    return `
+                        <tr data-status="${approvalStatus.toLowerCase()}">
+                            <td class="text-secondary fw-semibold">${index + 1}</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="user-avatar" style="width:34px; height:34px; font-size:12px; background:#e0e7ff; color:#3730a3;">${initials}</div>
+                                    <div>
+                                        <strong class="d-block text-dark">${escapeHtml(c.fullName)}</strong>
+                                        <small class="text-muted d-block">${escapeHtml(c.email)}</small>
+                                        ${c.phone ? `<small class="text-muted">${escapeHtml(c.phone)}</small>` : ''}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-dark">${escapeHtml(c.qualification || 'N/A')}</div>
+                                <small class="text-muted">${escapeHtml(c.specialization || 'General Counseling')}${c.experienceYears ? ' • ' + c.experienceYears + ' yrs' : ''}</small>
+                                ${docLinkHtml}
+                            </td>
+                            <td><span class="badge bg-light text-dark border">${escapeHtml(regNo)}</span></td>
+                            <td>
+                                <span class="status-badge ${statusClass}">${escapeHtml(approvalStatus)}</span>
+                                ${emailBadge}
+                            </td>
+                            <td><small>${createdDate}</small></td>
+                            <td class="text-end">${actionHtml}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+            }
+        }
+
+        async function viewCounselorDossier(counselorUserId) {
+            try {
+                const res = await fetch(window.getApiUrl(`/api/admin/counselors/${counselorUserId}`));
+                const json = await res.json();
+                if (!res.ok || !json.success) throw new Error(json.error || 'Failed to fetch dossier');
+
+                const p = json.data;
+                currentViewedCounselor = p;
+                const initials = (p.fullName || 'CR').split(' ').map(s => s[0]).join('').substring(0, 2).toUpperCase();
+
+                document.getElementById('docAvatar').textContent = initials;
+                document.getElementById('docFullName').textContent = p.fullName;
+                document.getElementById('docEmail').textContent = p.email;
+                document.getElementById('docPhone').textContent = p.phone || 'Not provided';
+                document.getElementById('docRegNo').textContent = p.professionalRegistrationNumber || 'None provided';
+                document.getElementById('docQualification').textContent = p.qualification || 'None provided';
+                document.getElementById('docSpecialization').textContent = p.specialization || 'General Clinical Guidance';
+                document.getElementById('docExperience').textContent = (p.experienceYears || 0) + ' Years';
+                document.getElementById('docCreatedAt').textContent = p.createdAt ? new Date(p.createdAt).toLocaleString() : '-';
+                document.getElementById('docStatusBadge').textContent = p.verificationStatus;
+                document.getElementById('docStatusBadge').className = `status-badge ${p.verificationStatus === 'APPROVED' ? 'status-approved' : p.verificationStatus === 'REJECTED' ? 'status-rejected' : 'status-pending'}`;
+                const emailSt = (p.emailDeliveryStatus || 'NOT_SENT').toUpperCase();
+                const emailEl = document.getElementById('docEmailStatus');
+                emailEl.textContent = p.emailLastError ? `${emailSt} (${p.emailLastError})` : emailSt;
+                emailEl.className = `badge ${emailSt === 'SENT' ? 'bg-success' : emailSt === 'FAILED' ? 'bg-danger' : 'bg-secondary'}`;
+                document.getElementById('docReviewer').textContent = p.reviewerName ? `${p.reviewerName} on ${new Date(p.reviewedAt).toLocaleDateString()}` : 'Pending Administrative Review';
+                document.getElementById('docBio').textContent = p.bio || 'No additional bio entered.';
+                document.getElementById('docReviewNotes').textContent = p.reviewNotes || 'None';
+
+                const docArea = document.getElementById('docDownloadArea');
+                if (p.documentPath) {
+                    const docUrl = window.getApiUrl(`/api/admin/documents?userId=${p.userId}`);
+                    docArea.innerHTML = `<a href="${docUrl}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-3"><i class="bi bi-file-earmark-arrow-down me-1"></i> View / Download Document</a>`;
+                } else {
+                    docArea.innerHTML = `<span class="badge bg-light text-muted border">No document uploaded</span>`;
+                }
+
+                const modal = new bootstrap.Modal(document.getElementById('counselorDocModal'));
+                modal.show();
+
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        function resetCurrentViewedCounselor() {
+            if (!currentViewedCounselor) return;
+            const viewModalEl = document.getElementById('counselorDocModal');
+            const viewModal = bootstrap.Modal.getInstance(viewModalEl);
+            if (viewModal) viewModal.hide();
+            promptCounselorResetPassword(currentViewedCounselor.userId, currentViewedCounselor.fullName);
+        }
+
+        function promptCounselorResetPassword(userId, fullName) {
+            currentResetCounselor = { userId, fullName };
+            document.getElementById('counselorResetTargetName').textContent = `${fullName} (#ID: ${userId})`;
+            document.getElementById('counselorResetConfirmSection').classList.remove('d-none');
+            document.getElementById('counselorResetResultSection').classList.add('d-none');
+            document.getElementById('btnConfirmCounselorReset').disabled = false;
+            document.getElementById('btnConfirmCounselorReset').innerHTML = 'Confirm Reset';
+
+            const modal = new bootstrap.Modal(document.getElementById('counselorResetPasswordModal'));
+            modal.show();
+        }
+
+        async function executeCounselorPasswordReset() {
+            if (!currentResetCounselor) return;
+            const btn = document.getElementById('btnConfirmCounselorReset');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Resetting...';
+
+            try {
+                const res = await fetch(window.getApiUrl(`/api/admin/counselors/${currentResetCounselor.userId}/reset-password`), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const json = await res.json();
+                if (!res.ok || !json.success) throw new Error(json.error || 'Failed to reset password');
+
+                let tempCounselorPwdValue = '';
+                let tempCounselorPwdVisible = false;
+
+                function renderCounselorTempPwd() {
+                    const el = document.getElementById('counselorResetTempPasswordDisplay');
+                    const btn = document.getElementById('btnToggleCounselorTempPwd');
+                    if (!el) return;
+                    if (tempCounselorPwdVisible && tempCounselorPwdValue) {
+                        el.textContent = tempCounselorPwdValue;
+                        if (btn) btn.innerHTML = '<i class="bi bi-eye-slash"></i>';
+                    } else {
+                        el.textContent = tempCounselorPwdValue ? '••••••••••••' : '--------';
+                        if (btn) btn.innerHTML = '<i class="bi bi-eye"></i>';
+                    }
+                }
+
+                window.toggleCounselorTempPwdVisibility = function () {
+                    if (!tempCounselorPwdValue) return;
+                    tempCounselorPwdVisible = !tempCounselorPwdVisible;
+                    renderCounselorTempPwd();
+                };
+
+                window.copyCounselorTempPwd = function () {
+                    if (!tempCounselorPwdValue) return;
+                    navigator.clipboard?.writeText(tempCounselorPwdValue).then(() => {
+                        const btn = document.getElementById('btnCopyCounselorTempPwd');
+                        if (btn) {
+                            btn.innerHTML = '<i class="bi bi-check2"></i>';
+                            setTimeout(() => { btn.innerHTML = '<i class="bi bi-clipboard"></i>'; }, 1500);
+                        }
+                    });
+                };
+
+                document.getElementById('counselorResetPasswordModal')?.addEventListener('hidden.bs.modal', function () {
+                    tempCounselorPwdValue = '';
+                    tempCounselorPwdVisible = false;
+                    const el = document.getElementById('counselorResetTempPasswordDisplay');
+                    if (el) el.textContent = '--------';
+                });
+
+                document.getElementById('counselorResetConfirmSection').classList.add('d-none');
+                document.getElementById('counselorResetResultSection').classList.remove('d-none');
+                tempCounselorPwdValue = json.data?.temporaryPassword || '';
+                tempCounselorPwdVisible = false;
+                renderCounselorTempPwd();
+
+                const emailNotice = document.getElementById('counselorResetEmailStatusNotice');
+                if (json.data?.emailDispatched) {
+                    emailNotice.innerHTML = '<i class="bi bi-envelope-check-fill text-success me-1"></i> An email notification containing temporary credentials has been sent to the counselor.';
+                } else {
+                    emailNotice.innerHTML = '<i class="bi bi-info-circle text-warning me-1"></i> Temporary password generated. Please convey this temporary credential safely to the counselor.';
+                }
+            } catch (err) {
+                alert('Password reset failed: ' + err.message);
+                btn.disabled = false;
+                btn.innerHTML = 'Confirm Reset';
+            }
+        }
+
+        function openReviewModal(counselorUserId, name, presetDecision = '') {
+            document.getElementById('reviewCounselorId').value = counselorUserId;
+            document.getElementById('reviewCounselorName').textContent = name;
+            document.getElementById('reviewDecisionSelect').value = presetDecision || '';
+            document.getElementById('reviewNotes').value = '';
+            const modal = new bootstrap.Modal(document.getElementById('reviewDecisionModal'));
+            modal.show();
+        }
+
+        async function retryCounselorEmail(counselorUserId, btn) {
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+            }
+            try {
+                const res = await fetch(window.getApiUrl(`/api/admin/counselors/${counselorUserId}/retry-email`), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const json = await res.json();
+                if (res.ok && json.success) {
+                    showCounselorAlert(`<i class="bi bi-envelope-check-fill me-1"></i> ${escapeHtml(json.message)}`, 'success');
+                } else {
+                    showCounselorAlert(`<i class="bi bi-exclamation-triangle-fill me-1"></i> ${escapeHtml(json.error || json.message || 'Email retry failed.')}`, 'danger');
+                }
+                loadCounselors();
+            } catch (err) {
+                showCounselorAlert(`<i class="bi bi-exclamation-triangle-fill me-1"></i> ${escapeHtml(err.message)}`, 'danger');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                }
+            }
+        }
+
+        document.getElementById('reviewDecisionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const counselorId = document.getElementById('reviewCounselorId').value;
+            const decision = document.getElementById('reviewDecisionSelect').value;
+            const notes = document.getElementById('reviewNotes').value.trim();
+            if (!decision) {
+                alert('Please select a review decision.');
+                return;
+            }
+
+            try {
+                const res = await fetch(window.getApiUrl('/api/admin/counselors/review'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        counselorUserId: counselorId,
+                        decision: decision,
+                        notes: notes
+                    })
+                });
+
+                const json = await res.json();
+                if (!res.ok || !json.success) throw new Error(json.error || json.message || 'Failed to submit review');
+
+                const modal = bootstrap.Modal.getInstance(document.getElementById('reviewDecisionModal'));
+                if (modal) modal.hide();
+
+                const emailOk = json.data && json.data.emailDispatched;
+                const alertType = emailOk ? 'success' : 'warning';
+                const icon = emailOk ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill';
+                showCounselorAlert(`<i class="bi ${icon} me-1"></i> ${escapeHtml(json.message)}`, alertType);
+                loadCounselors();
+            } catch (err) {
+                alert(err.message);
+            }
+        });
+
+        async function toggleCounselorAccountStatus(counselorUserId, currentStatus, fullName) {
+            const newStatus = currentStatus === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+            const msg = newStatus === 'INACTIVE'
+                ? `Deactivate counselor "${fullName}"? Any active assigned members will be automatically redistributed to remaining active counselors.`
+                : `Reactivate counselor "${fullName}" so they can receive member assignments and log in?`;
+            if (!confirm(msg)) return;
+            try {
+                const res = await fetch(window.getApiUrl(`/api/admin/counselors/${counselorUserId}/status`), {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ status: newStatus })
+                });
+                const json = await res.json();
+                if (!res.ok || !json.success) throw new Error(json.error || json.message || 'Status update failed');
+                showCounselorAlert(`<i class="bi bi-check-circle-fill me-1"></i> ${escapeHtml(json.message)}`, 'success');
+                loadCounselors();
+            } catch (err) {
+                showCounselorAlert(`<i class="bi bi-exclamation-triangle-fill me-1"></i> ${escapeHtml(err.message)}`, 'danger');
+            }
+        }
+
+        async function handleLogout() {
+            try {
+                await fetch(window.getApiUrl('/api/auth/logout'), { method: 'POST' });
+            } finally {
+                const ctx = window.getContextPath();
+                window.location.href = `${ctx}/login.html`;
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag] || tag));
+        }
+
+        document.getElementById('counselorSearchInput').addEventListener('input', () => {
+            clearTimeout(window.searchTimeout);
+            window.searchTimeout = setTimeout(loadCounselors, 300);
+        });
+
+        document.getElementById('counselorStatusFilter').addEventListener('change', loadCounselors);
+
+        document.addEventListener('DOMContentLoaded', loadCounselors);
+    </script>
+</body>
+</html>
